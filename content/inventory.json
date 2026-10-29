@@ -1,7 +1,7 @@
 {
-  "navigationPages": 128,
+  "navigationPages": 134,
   "guidePages": 6,
-  "apiPages": 122,
+  "apiPages": 128,
   "specifications": [
     "accounts.json",
     "activity.json",
