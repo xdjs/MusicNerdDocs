@@ -1,0 +1,29 @@
+---
+title: 'Research an artist'
+description: 'The order of calls for learning about an artist from what Music Nerd has stored, citing the original text, and running an interview.'
+---
+
+This guide covers two jobs: researching an artist from the evidence Music Nerd has stored, and interviewing an artist. Each one is a short sequence of calls. A person using curl and an agent using tools make the same calls in the same order.
+
+Every call here needs the access token of the artist's approved claimant or a Music Nerd admin. [Authentication](/authentication) explains how to get one. Research steps 1 to 4 only read: they never fetch the web, run a model or change data.
+
+## Research from stored evidence
+
+1. **Get your bearings.** [Get artist orientation](/api-reference/knowledge/brief) returns the stored facts and a generated summary of the artist's Lore. Use the summary to decide what to open. It is a map, not evidence.
+2. **Load what the artist has already said.** [Read answers and corrections](/api-reference/knowledge/history) returns the artist's exact interview answers, corrections first. Follow the continuation until you have every correction. A correction outranks any source that says otherwise.
+3. **Find the evidence.** [List accessible sources](/api-reference/knowledge/sources) shows what is on file: the artist's approved links and the captions and transcripts of their own posts. [Find original evidence](/api-reference/knowledge/search) returns up to 10 matching passages from the original text. Search matches words, not meaning, so try the terms the source would actually use.
+4. **Read the original.** [Read an original passage](/api-reference/knowledge/read-source) opens the source at the revision and offset a search hit gave you. Read the surrounding text as well, and check who wrote it and when. Only original body text counts as evidence. A title, a search snippet or the generated summary never does.
+5. **Check on research (optional).** [Read research progress](/api-reference/knowledge/research-status) shows what has been gathered so far. If an approved link has no stored text, [Recover missing source text](/api-reference/knowledge/extract) queues an attempt to fetch it.
+
+<Tip>Pass `includeVersion=true` when reading a source. If the source has changed since you found it, you get the exact older text you cited, marked `historical`, together with the current revision. The API never swaps in different text.</Tip>
+
+## Interview an artist
+
+The interview runs through one endpoint: [Run an interview action](/api-reference/interview/interview-action), with [Restore the interview](/api-reference/interview/restore-interview) to read where things stand.
+
+1. **Restore.** Read the saved interview first, to pick up where a previous sitting stopped.
+2. **Start.** `start` opens a sitting and begins preparing questions in the background. Leaving the page does not lose that work.
+3. **Get the question.** Once preparation is ready, `continue` returns the next question. A sitting has at most three.
+4. **Save the answer.** `answer` saves the artist's exact words. Skipping a question is not the same as ruling out the topic.
+5. **Respect boundaries.** If the artist asks you to avoid a topic, save it with `boundary`. `memory` returns everything a new question has to respect: the latest answer, every correction and active boundaries. Read it before drafting.
+6. **Finish.** `finish` closes the sitting and queues a refresh of the artist's Lore with the new answers.

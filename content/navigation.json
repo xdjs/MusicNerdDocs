@@ -9,13 +9,8 @@
           "quickstart",
           "authentication",
           "mcp",
-          "plugin"
-        ]
-      },
-      {
-        "group": "Agent knowledge",
-        "pages": [
-          "artist-knowledge"
+          "plugin",
+          "research-an-artist"
         ]
       }
     ]
