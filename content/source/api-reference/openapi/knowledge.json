@@ -3,12 +3,12 @@
   "info": {
     "title": "Music Nerd shared artist knowledge \u2014 draft contract",
     "version": "1.0.0",
-    "description": "Shared stored-evidence reads for approved claimants and administrators. Implementation preview contract; not released. No read initiates collection. Legacy extraction coverage is explicit; durable boundary storage and historical source versions remain unavailable."
+    "description": "Shared stored-evidence reads for approved claimants and administrators. No read initiates collection. Legacy extraction coverage is explicit. Interview boundaries are read from interview memory, not from these reads."
   },
   "servers": [
     {
       "url": "https://musicnerd-api.vercel.app",
-      "description": "Current API project; proposed routes are NOT available yet."
+      "description": "Production API"
     }
   ],
   "paths": {
