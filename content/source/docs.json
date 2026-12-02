@@ -212,7 +212,11 @@
               "api-reference/admin/review-bio-correction",
               "api-reference/admin/get-correction-about",
               "api-reference/admin/save-correction-about",
-              "api-reference/admin/pending-ugc-count"
+              "api-reference/admin/pending-ugc-count",
+              "api-reference/admin/search-users",
+              "api-reference/admin/set-user-roles",
+              "api-reference/admin/pending-submissions",
+              "api-reference/admin/approve-submissions"
             ]
           },
           {
