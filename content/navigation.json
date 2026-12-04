@@ -7,13 +7,10 @@
         "pages": [
           "index",
           "quickstart",
-          "authentication"
-        ]
-      },
-      {
-        "group": "Agent knowledge",
-        "pages": [
-          "artist-knowledge"
+          "authentication",
+          "mcp",
+          "plugin",
+          "research-an-artist"
         ]
       }
     ]
@@ -111,23 +108,35 @@
         ]
       },
       {
-        "group": "Agent reports",
+        "group": "MCP server",
         "pages": [
-          "api-reference/agents/heartbeat",
-          "api-reference/agents/run-report"
+          "api-reference/mcp/message"
         ]
       },
       {
-        "group": "MCP server",
+        "group": "MCP OAuth",
         "pages": [
-          "api-reference/mcp/health",
-          "api-reference/mcp/message",
-          "api-reference/mcp/delete"
+          "api-reference/oauth/resource-metadata",
+          "api-reference/oauth/authorization-server",
+          "api-reference/oauth/register-client",
+          "api-reference/oauth/authorize",
+          "api-reference/oauth/token",
+          "api-reference/oauth/get-consent",
+          "api-reference/oauth/post-consent",
+          "api-reference/oauth/list-connections",
+          "api-reference/oauth/delete-connection"
+        ]
+      },
+      {
+        "group": "Team",
+        "pages": [
+          "api-reference/team/member"
         ]
       },
       {
         "group": "Users and profile",
         "pages": [
+          "api-reference/users/get-me",
           "api-reference/users/get-user",
           "api-reference/users/update-user-name",
           "api-reference/users/name-prompt",
@@ -137,6 +146,15 @@
           "api-reference/users/profile-artists",
           "api-reference/users/profile-summary",
           "api-reference/users/profile-updates"
+        ]
+      },
+      {
+        "group": "Artist claims",
+        "pages": [
+          "api-reference/claims/claim",
+          "api-reference/claims/approve",
+          "api-reference/claims/reject",
+          "api-reference/claims/revoke"
         ]
       },
       {
@@ -167,8 +185,15 @@
         ]
       },
       {
+        "group": "Artists",
+        "pages": [
+          "api-reference/artists/add-artist"
+        ]
+      },
+      {
         "group": "Artist links",
         "pages": [
+          "api-reference/artist-links/suggest-link",
           "api-reference/artist-links/link-order",
           "api-reference/artist-links/direct-edit-link",
           "api-reference/artist-links/remove-artist-data",
@@ -181,15 +206,15 @@
       {
         "group": "Admin",
         "pages": [
-          "api-reference/admin/agent-work",
           "api-reference/admin/artist-data",
           "api-reference/admin/review-bio-correction",
           "api-reference/admin/get-correction-about",
           "api-reference/admin/save-correction-about",
-          "api-reference/admin/list-mcp-keys",
-          "api-reference/admin/create-mcp-key",
-          "api-reference/admin/revoke-mcp-key",
-          "api-reference/admin/pending-ugc-count"
+          "api-reference/admin/pending-ugc-count",
+          "api-reference/admin/search-users",
+          "api-reference/admin/set-user-roles",
+          "api-reference/admin/pending-submissions",
+          "api-reference/admin/approve-submissions"
         ]
       },
       {
@@ -202,8 +227,12 @@
         ]
       },
       {
-        "group": "Vault uploads",
+        "group": "Vault",
         "pages": [
+          "api-reference/vault/add-source",
+          "api-reference/vault/update-source",
+          "api-reference/vault/remove-source",
+          "api-reference/vault/remove-sources",
           "api-reference/vault/sign-upload",
           "api-reference/vault/complete-upload",
           "api-reference/vault/upload"

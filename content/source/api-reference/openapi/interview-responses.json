@@ -8,7 +8,7 @@
   "servers": [
     {
       "url": "https://musicnerd-api.vercel.app",
-      "description": "Production API; these new routes are not released yet."
+      "description": "Production API"
     }
   ],
   "paths": {

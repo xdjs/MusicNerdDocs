@@ -3,7 +3,7 @@
   "info": {
     "title": "Mandatory interview memory",
     "version": "0.1.0",
-    "description": "Planned third delivery slice; not released. Schema and API implementation are required before Web consumption."
+    "description": "The artist's latest saved answer, corrections and active interview boundaries, which every new question must respect."
   },
   "servers": [
     {
