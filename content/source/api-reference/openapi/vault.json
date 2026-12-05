@@ -1390,8 +1390,8 @@
                   },
                   "expectedUpdatedAt": {
                     "type": ["string", "null"],
-                    "format": "date-time",
-                    "description": "The source's `updatedAt` as you read it, from the editor view. `null` for a source that has never been updated."
+                    "maxLength": 64,
+                    "description": "The source's `updatedAt` exactly as you read it from the editor view (for example `2026-10-28 15:10:02.412345+00`) or from this endpoint's last response. Send it unchanged: rounding it to milliseconds makes it a different revision. `null` for a source that has never been updated."
                   }
                 }
               },
@@ -1400,14 +1400,14 @@
                   "summary": "Publish before a claim",
                   "value": {
                     "publication": "public",
-                    "expectedUpdatedAt": "2026-10-28T18:02:11.512Z"
+                    "expectedUpdatedAt": "2026-10-28 15:10:02.412345+00"
                   }
                 },
                 "exclude": {
                   "summary": "Exclude from public Lore and chat",
                   "value": {
                     "publication": "private",
-                    "expectedUpdatedAt": "2026-10-28T18:02:11.512Z"
+                    "expectedUpdatedAt": "2026-10-28 15:10:02.412345+00"
                   }
                 }
               }
@@ -1433,15 +1433,14 @@
                     },
                     "updatedAt": {
                       "type": ["string", "null"],
-                      "format": "date-time",
-                      "description": "The source's revision after the decision. Send it as `expectedUpdatedAt` next time."
+                      "description": "The source's revision after the decision, as Postgres text with microseconds. Send it unchanged as `expectedUpdatedAt` next time."
                     }
                   }
                 },
                 "example": {
                   "status": "ok",
                   "publication": "public",
-                  "updatedAt": "2026-12-05T20:14:03.118Z"
+                  "updatedAt": "2026-12-05 20:14:03.118204+00"
                 }
               }
             }
