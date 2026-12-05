@@ -1342,6 +1342,215 @@
         }
       }
     },
+    "/api/artist/{id}/knowledge/sources/{sourceId}/publication": {
+      "patch": {
+        "summary": "Set a source's publication",
+        "operationId": "setArtistSourcePublication",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Decides whether an approved source may be read publicly and used in chat, independently of the artist's claim. Admins only. `inherit` keeps the claim-based default (public once the artist's claim is approved), `public` publishes it before a claim, and `private` excludes it from public Lore and chat. Excluding a source doesn't revoke file URLs already handed out or erase text already generated from it.\n\nThe decision applies only to the revision you read: send the source's `updatedAt` as `expectedUpdatedAt`, and the request fails with 409 if the source changed since or is no longer approved. A change is recorded in the artist's activity as `source_publication_<publication>` and queues a sync of the artist's text index. Sending the current value changes nothing. Artist ownership, onboarding and research are never touched.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "description": "The source's ID. It must belong to the artist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["publication", "expectedUpdatedAt"],
+                "properties": {
+                  "publication": {
+                    "type": "string",
+                    "enum": ["inherit", "public", "private"],
+                    "description": "`inherit` (claim-based), `public` or `private`."
+                  },
+                  "expectedUpdatedAt": {
+                    "type": ["string", "null"],
+                    "maxLength": 64,
+                    "description": "The source's `updatedAt` exactly as you read it from the editor view (for example `2026-10-28 15:10:02.412345+00`) or from this endpoint's last response. Send it unchanged: rounding it to milliseconds makes it a different revision. `null` for a source that has never been updated."
+                  }
+                }
+              },
+              "examples": {
+                "publish": {
+                  "summary": "Publish before a claim",
+                  "value": {
+                    "publication": "public",
+                    "expectedUpdatedAt": "2026-10-28 15:10:02.412345+00"
+                  }
+                },
+                "exclude": {
+                  "summary": "Exclude from public Lore and chat",
+                  "value": {
+                    "publication": "private",
+                    "expectedUpdatedAt": "2026-10-28 15:10:02.412345+00"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The decision is saved, or the source already had it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status", "publication", "updatedAt"],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok"]
+                    },
+                    "publication": {
+                      "type": "string",
+                      "enum": ["inherit", "public", "private"]
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "description": "The source's revision after the decision, as Postgres text with microseconds. Send it unchanged as `expectedUpdatedAt` next time."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "publication": "public",
+                  "updatedAt": "2026-12-05 20:14:03.118204+00"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`id` or `sourceId` isn't a UUID, or the body isn't `{ publication, expectedUpdatedAt }` with known values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "badId": {
+                    "summary": "`id` isn't a UUID",
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "badSource": {
+                    "summary": "`sourceId` isn't a UUID",
+                    "value": {
+                      "status": "error",
+                      "error": "sourceId must be a UUID"
+                    }
+                  },
+                  "badBody": {
+                    "summary": "A bad body",
+                    "value": {
+                      "status": "error",
+                      "error": "Send publication and expectedUpdatedAt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user isn't an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Forbidden"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No source with that ID belongs to the artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Source not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The source changed since `expectedUpdatedAt`, or it isn't approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Source changed or is not approved. Reload and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The decision could not be saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Failed to update publication"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/artist/{id}/editor": {
       "get": {
         "summary": "Read the editor view",

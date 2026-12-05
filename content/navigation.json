@@ -243,6 +243,7 @@
         "pages": [
           "api-reference/vault/add-source",
           "api-reference/vault/update-source",
+          "api-reference/vault/set-source-publication",
           "api-reference/vault/remove-source",
           "api-reference/vault/remove-sources",
           "api-reference/vault/sign-upload",
