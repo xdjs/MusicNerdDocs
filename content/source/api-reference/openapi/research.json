@@ -528,7 +528,7 @@
             }
           },
           "404": {
-            "description": "This `requestId` belongs to another user or another artist.",
+            "description": "No artist with this ID (`Artist not found`), or this `requestId` belongs to another user or another artist (`Search not found`).",
             "content": {
               "application/json": {
                 "schema": {
