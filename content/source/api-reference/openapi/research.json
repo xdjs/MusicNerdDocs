@@ -379,6 +379,383 @@
           }
         }
       }
+    },
+    "/api/artist/{id}/research/source-search": {
+      "post": {
+        "summary": "Search the web for sources",
+        "operationId": "requestEditorSourceSearch",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "The editor's \"Search web for sources\" button. Queues one `source_search` research job for the artist, run as the caller under the artist's current claim, and returns its state. It never runs the search in the request: move it with `POST /api/research/advance` scoped to the artist and `source_search`, then read progress with `GET` on this path. It does not schedule social research or a Lore rebuild. Found sources are added as pending sources for review.\n\nSend a new random `requestId` (a UUID) per click and reuse it to retry after a lost response: the same caller, artist and `requestId` return the same job instead of queueing another. A new request is refused with 409 while another source search for the artist is live, and with 429 for 30 minutes after the artist's last source search started (`Retry-After` gives the seconds). Requires the approved claimant or an admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requestId"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "A new UUID per search, reused only to retry the same search."
+                  }
+                }
+              },
+              "example": {
+                "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The search for this request: newly queued, or the one this `requestId` already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "jobId",
+                    "requestId",
+                    "phase",
+                    "count"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The `source_search` research job."
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The caller's request key, echoed."
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "running",
+                        "done",
+                        "failed"
+                      ],
+                      "description": "`pending` until a scheduler tick claims it, `running` while it searches, `done` when finished, `failed` once its retries are spent."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Sources this search has added so far. They arrive as pending sources for review."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "jobId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+                  "phase": "pending",
+                  "count": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, or the body is not `{ requestId }` with a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "requestId must be a UUID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is neither the artist's claimant nor an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not your artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID (`Artist not found`), or this `requestId` belongs to another user or another artist (`Search not found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Search not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another source search for this artist is queued or running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "A source search is already running for this artist"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The artist's last source search started under 30 minutes ago.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a new search can start.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Sources were searched recently. Try again in 12 minutes."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search could not be queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't start that"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read source-search progress",
+        "operationId": "getEditorSourceSearch",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "The state of a search this caller requested for this artist. Reading never queues work or calls a provider. Poll it while the editor moves the job with `POST /api/research/advance`; when `phase` is `done`, re-read the artist's sources to show what was found. Requires the approved claimant or an admin.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "requestId",
+            "in": "query",
+            "required": true,
+            "description": "The `requestId` sent when the search was requested.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The search's phase and how many sources it has added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "jobId",
+                    "requestId",
+                    "phase",
+                    "count"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The `source_search` research job."
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The caller's request key, echoed."
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "running",
+                        "done",
+                        "failed"
+                      ],
+                      "description": "`pending` until a scheduler tick claims it, `running` while it searches, `done` when finished, `failed` once its retries are spent."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Sources this search has added so far. They arrive as pending sources for review."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "jobId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+                  "phase": "done",
+                  "count": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID or `requestId` is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "requestId must be a UUID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is neither the artist's claimant nor an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not your artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No search with this `requestId` by this user for this artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Search not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search could not be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't read that"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
