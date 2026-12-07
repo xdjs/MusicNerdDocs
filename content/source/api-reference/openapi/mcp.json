@@ -3,7 +3,7 @@
   "info": {
     "title": "Music Nerd API: MCP server",
     "version": "1.0.0",
-    "description": "The Music Nerd MCP server over Streamable HTTP. Agents connect with OAuth, and the tools they get depend on who approved the connection: artist search and links for anyone signed in, link and ID-mapping writes for admins, and the team board for team members."
+    "description": "The Music Nerd MCP server over Streamable HTTP. Agents connect with OAuth, and the tools they get depend on who approved the connection: artist search and links for anyone signed in, story regeneration for an artist's claimant or an admin, link and ID-mapping writes for admins, and the team board for team members."
   },
   "servers": [
     {
@@ -99,6 +99,20 @@
                       "arguments": {
                         "id": "msg_03dab9fa-322e-4fc5-9651-e3c9c7548036_1",
                         "text": "Preview checks pass."
+                      }
+                    }
+                  }
+                },
+                "regenerateStories": {
+                  "summary": "tools/call regenerate_stories (claimant or admin)",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 6,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "regenerate_stories",
+                      "arguments": {
+                        "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
                       }
                     }
                   }
