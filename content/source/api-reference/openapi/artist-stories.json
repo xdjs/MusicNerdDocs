@@ -90,13 +90,6 @@
                         "title": "NPR"
                       },
                       "imageUrl": "https://example.supabase.co/storage/v1/object/public/vault/stories/example.webp",
-                      "imageFocus": {
-                        "x": 50,
-                        "y": 35
-                      },
-                      "imageCredit": "NPR",
-                      "kicker": "RICHMOND, VA",
-                      "recommendedArtist": null,
                       "cta": null
                     },
                     {
@@ -110,15 +103,10 @@
                         "title": "Example"
                       },
                       "imageUrl": null,
-                      "imageFocus": null,
-                      "imageCredit": null,
-                      "kicker": null,
-                      "recommendedArtist": {
-                        "name": "Orquesta Akokán",
-                        "artistId": null,
+                      "cta": {
+                        "label": "Play Orquesta Akokán",
                         "url": "https://open.spotify.com/artist/example"
-                      },
-                      "cta": null
+                      }
                     },
                     {
                       "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
@@ -128,14 +116,9 @@
                       "text": "Buy the records on Bandcamp.",
                       "source": null,
                       "imageUrl": null,
-                      "imageFocus": null,
-                      "imageCredit": null,
-                      "kicker": null,
-                      "recommendedArtist": null,
                       "cta": {
                         "label": "Buy on Bandcamp",
-                        "url": "https://bioritmo.bandcamp.com",
-                        "provider": "bandcamp"
+                        "url": "https://bioritmo.bandcamp.com"
                       }
                     }
                   ]
@@ -323,10 +306,6 @@
           "text",
           "source",
           "imageUrl",
-          "imageFocus",
-          "imageCredit",
-          "kicker",
-          "recommendedArtist",
           "cta"
         ],
         "properties": {
@@ -346,7 +325,7 @@
               "discovery",
               "support"
             ],
-            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection. `support`: how to support the artist; always last."
+            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; always last."
           },
           "headline": {
             "type": "string",
@@ -375,7 +354,7 @@
                 "type": "string"
               }
             },
-            "description": "The page that backs the story. Always present for `artist` and `discovery`; `null` for `support`."
+            "description": "The page that backs the story, also the photo's credit. Always present for `artist` and `discovery`; `null` for `support`."
           },
           "imageUrl": {
             "type": [
@@ -385,71 +364,6 @@
             "format": "uri",
             "description": "A copy stored by Music Nerd, safe to show directly."
           },
-          "imageFocus": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "x": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "y": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              }
-            },
-            "description": "Where to keep in frame when cropping for a tall screen, in percent. `null` means the centre."
-          },
-          "imageCredit": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Who the photo is from, usually the source site."
-          },
-          "kicker": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Optional short label shown above the headline."
-          },
-          "recommendedArtist": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "required": [
-              "name",
-              "artistId",
-              "url"
-            ],
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "artistId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uuid",
-                "description": "Set when the artist is on Music Nerd."
-              },
-              "url": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uri"
-              }
-            },
-            "description": "`discovery` stories only."
-          },
           "cta": {
             "type": [
               "object",
@@ -457,8 +371,7 @@
             ],
             "required": [
               "label",
-              "url",
-              "provider"
+              "url"
             ],
             "properties": {
               "label": {
@@ -467,13 +380,9 @@
               "url": {
                 "type": "string",
                 "format": "uri"
-              },
-              "provider": {
-                "type": "string",
-                "description": "The support platform, e.g. `bandcamp`, `patreon`, `kickstarter`, `inprocess`."
               }
             },
-            "description": "`support` stories only."
+            "description": "One button. On a `discovery` story it plays the recommended artist (their Music Nerd page when they have one, otherwise a streaming link). On a `support` story it is the artist's support link, which is always present. Otherwise `null`."
           }
         }
       },
