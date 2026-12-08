@@ -4,7 +4,7 @@ sidebarTitle: 'MCP'
 description: 'Connect Claude, ChatGPT, Codex, Cursor or any MCP client to the Music Nerd MCP server. Add one URL and sign in; there is no API key to copy.'
 ---
 
-The Music Nerd MCP server gives AI agents Music Nerd's artist data as tools: search artists, read their profiles and links, and, for admins, edit them. Any client that supports remote MCP servers with OAuth can connect.
+The Music Nerd MCP server gives AI agents Music Nerd's artist data as tools: search artists, read their profiles, links and stories, and, for admins, edit them. Any client that supports remote MCP servers with OAuth can connect.
 
 ## MCP URL
 
@@ -57,9 +57,30 @@ Add to `.cursor/mcp.json`, then authenticate from Cursor's MCP settings:
 
 Any client that supports Streamable HTTP and OAuth with dynamic client registration can connect with the MCP URL. It finds sign-in from the server's [protected resource metadata](/api-reference/oauth/resource-metadata).
 
+## Tools
+
+The tools your agent gets follow your Music Nerd account.
+
+| Tool | Who gets it | What it does |
+| --- | --- | --- |
+| `search_artists` | Anyone signed in | Search artists by name. |
+| `get_artist` | Anyone signed in | One artist's profile, IDs and links. |
+| `get_artist_stories` | Anyone signed in | An artist's current stories and whether a new set is being made. See [Read stories](/api-reference/stories/read). |
+| `regenerate_stories` | Anyone signed in; works only for the artist's claimant or an admin | Make a new set of an artist's stories. See [Regenerate stories](/api-reference/stories/regenerate). |
+| `get_artist_mappings` | Anyone signed in | An artist's IDs on other platforms. |
+| `get_unmapped_artists` | Anyone signed in | Artists with no ID yet on a given platform. |
+| `get_mapping_stats` | Anyone signed in | How many artists are mapped on each platform. |
+| `get_mapping_exclusions` | Anyone signed in | Artists skipped for mapping on a platform. |
+| `set_artist_link` | Admins | Add or change a link on an artist. |
+| `delete_artist_link` | Admins | Remove a link from an artist. |
+| `resolve_artist_id` | Admins | Save an artist's ID on another platform. |
+| `exclude_artist_mapping` | Admins | Skip artists in future mapping. |
+| `list_channels`, `read_channel`, `read_thread` | Team members | Read the team board. |
+| `post`, `reply` | Team members | Post to the team board. |
+
 ## Check the connection
 
-Ask your agent to list its Music Nerd tools, then to search for an artist. The tools follow your Music Nerd account: artist search and profiles for anyone, link edits for admins, and the team board for team members.
+Ask your agent to list its Music Nerd tools, then to search for an artist. It should list the tools in the table above for your account.
 
 ## Disconnect
 
