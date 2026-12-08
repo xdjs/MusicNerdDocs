@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it.",
+        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it; to start one, see [Regenerate stories](/api-reference/stories/regenerate).",
         "parameters": [
           {
             "name": "id",
@@ -164,7 +164,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Only the artist's approved claimant or an admin can call it; a second request while a job runs returns that job. Poll `GET /api/artist/{id}/stories` and watch `regenerating`.",
+        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Only the artist's approved claimant or an admin can call it; a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
         "parameters": [
           {
             "name": "id",
