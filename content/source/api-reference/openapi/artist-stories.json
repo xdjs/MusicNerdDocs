@@ -3,7 +3,7 @@
   "info": {
     "title": "Artist stories",
     "version": "0.1.0",
-    "description": "Short stories about an artist, shown behind the pink ring on their photo: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. One set per artist, the same for every reader."
+    "description": "Short stories about an artist, opened from the story button on their artist page: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. One set per artist, the same for every reader."
   },
   "servers": [
     {
@@ -62,7 +62,7 @@
                     },
                     "regenerating": {
                       "type": "boolean",
-                      "description": "A generation job is pending or running. Apps show a spinner on the regenerate icon."
+                      "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
                     },
                     "stories": {
                       "type": "array",
