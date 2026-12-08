@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Public. Returns the artist's current set, in order, and whether a new set is being made. No research, model call or write happens on this request. An artist with no stories returns an empty list, and apps show no ring. While a regeneration runs, the previous set is still returned; the new set replaces it all at once when the job finishes.",
+        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it.",
         "parameters": [
           {
             "name": "id",
@@ -164,7 +164,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a background job that researches and writes a new set, then replaces the current set all at once. Only the artist's approved claimant or a Music Nerd admin can call it; for an unclaimed artist, only an admin. There is no approval step: the new set is public as soon as the job finishes. While a job is pending or running, another request returns that job instead of starting a second. The response says the job was queued, not that it finished: poll `GET /api/artist/{id}/stories` and watch `regenerating`.\n\nStories are also generated once, automatically, when an artist's onboarding research finishes.\n\nAgents can do the same through the MCP server's `regenerate_stories` tool.",
+        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Only the artist's approved claimant or an admin can call it; a second request while a job runs returns that job. Poll `GET /api/artist/{id}/stories` and watch `regenerating`.",
         "parameters": [
           {
             "name": "id",
@@ -382,7 +382,7 @@
                 "format": "uri"
               }
             },
-            "description": "One button. On a `discovery` story it plays the recommended artist (their Music Nerd page when they have one, otherwise a streaming link). On a `support` story it is the artist's support link, which is always present. Otherwise `null`."
+            "description": "One button: on a `discovery` story it plays the recommended artist, on a `support` story it's the support link. `null` otherwise."
           }
         }
       },
