@@ -1,7 +1,7 @@
 {
-  "navigationPages": 134,
+  "navigationPages": 136,
   "guidePages": 6,
-  "apiPages": 128,
+  "apiPages": 130,
   "specifications": [
     "accounts.json",
     "activity.json",
@@ -11,6 +11,7 @@
     "artist-latest.json",
     "artist-links.json",
     "artist-lookups.json",
+    "artist-stories.json",
     "artists.json",
     "chat.json",
     "claims.json",

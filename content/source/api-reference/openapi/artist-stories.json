@@ -1,0 +1,409 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Artist stories",
+    "version": "0.1.0",
+    "description": "Short stories about an artist, shown behind the pink ring on their photo: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. One set per artist, the same for every reader."
+  },
+  "servers": [
+    {
+      "url": "https://musicnerd-api.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/artist/{id}/stories": {
+      "get": {
+        "summary": "Read an artist's stories",
+        "operationId": "getArtistStories",
+        "security": [],
+        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it; to start one, see [Regenerate stories](/api-reference/stories/regenerate).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artistId",
+                    "generatedAt",
+                    "regenerating",
+                    "stories"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "artistId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "generatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "When the current set was made; `null` if never."
+                    },
+                    "regenerating": {
+                      "type": "boolean",
+                      "description": "A generation job is pending or running. Apps show a spinner on the regenerate icon."
+                    },
+                    "stories": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "$ref": "#/components/schemas/Story"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                  "generatedAt": "2026-12-08T15:04:05Z",
+                  "regenerating": false,
+                  "stories": [
+                    {
+                      "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                      "order": 0,
+                      "kind": "artist",
+                      "headline": "A salsa band that started in a Richmond college town",
+                      "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                      "source": {
+                        "url": "https://www.npr.org/example-bio-ritmo",
+                        "title": "NPR"
+                      },
+                      "imageUrl": "https://example.supabase.co/storage/v1/object/public/vault/stories/example.webp",
+                      "cta": null
+                    },
+                    {
+                      "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                      "order": 2,
+                      "kind": "discovery",
+                      "headline": "Play this next: Orquesta Akokán",
+                      "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                      "source": {
+                        "url": "https://example.com/akokan",
+                        "title": "Example"
+                      },
+                      "imageUrl": null,
+                      "cta": {
+                        "label": "Play Orquesta Akokán",
+                        "url": "https://open.spotify.com/artist/example"
+                      }
+                    },
+                    {
+                      "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
+                      "order": 4,
+                      "kind": "support",
+                      "headline": "Support Bio Ritmo",
+                      "text": "Buy the records on Bandcamp.",
+                      "source": null,
+                      "imageUrl": null,
+                      "cta": {
+                        "label": "Buy on Bandcamp",
+                        "url": "https://bioritmo.bandcamp.com"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "artistId must be a UUID"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Regenerate an artist's stories",
+        "operationId": "regenerateArtistStories",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Only the artist's approved claimant or an admin can call it; a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued, or already running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "jobId",
+                    "alreadyRunning"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "alreadyRunning": {
+                      "type": "boolean",
+                      "description": "`true` when an existing job was returned instead of a new one."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5",
+                  "alreadyRunning": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "artistId must be a UUID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is neither the artist's claimant nor an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not your artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job could not be queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't start that"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "privyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Access token",
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+      }
+    },
+    "schemas": {
+      "Story": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "kind",
+          "headline",
+          "text",
+          "source",
+          "imageUrl",
+          "cta"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position in the set, from 0. Stories are returned in this order."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "artist",
+              "discovery",
+              "support"
+            ],
+            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; always last."
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "One or two sentences."
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "url",
+              "title"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "description": "The page that backs the story, also the photo's credit. Always present for `artist` and `discovery`; `null` for `support`."
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "A copy stored by Music Nerd, safe to show directly."
+          },
+          "cta": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "description": "One button: on a `discovery` story it plays the recommended artist, on a `support` story it's the support link. `null` otherwise."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
