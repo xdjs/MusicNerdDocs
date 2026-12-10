@@ -3,7 +3,7 @@
   "info": {
     "title": "Artist stories",
     "version": "0.1.0",
-    "description": "Short stories about an artist, opened from the story button on their artist page: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. One set per artist, the same for every reader."
+    "description": "Short stories about an artist, opened from the story button on their artist page: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. Each regeneration adds a new set and keeps the earlier ones; the stories are the same for every reader."
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it; to start one, see [Regenerate stories](/api-reference/stories/regenerate).",
+        "description": "Public. Returns every story the artist has, newest first: the newest set comes first, each set in its own order (artist stories, then discovery, then support). Regenerating adds stories and never deletes them, so the list grows; the client decides how many to show (Music Nerd's artist page shows the newest 5). Also returns whether a new set is being made. An artist with no stories returns an empty list. To make a new set, see [Regenerate stories](/api-reference/stories/regenerate).",
         "parameters": [
           {
             "name": "id",
@@ -32,7 +32,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The current set.",
+            "description": "Every story, newest first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -58,7 +58,7 @@
                         "null"
                       ],
                       "format": "date-time",
-                      "description": "When the current set was made; `null` if never."
+                      "description": "When the newest set was made; `null` if never."
                     },
                     "regenerating": {
                       "type": "boolean",
@@ -66,7 +66,6 @@
                     },
                     "stories": {
                       "type": "array",
-                      "maxItems": 5,
                       "items": {
                         "$ref": "#/components/schemas/Story"
                       }
@@ -94,7 +93,7 @@
                     },
                     {
                       "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
-                      "order": 2,
+                      "order": 1,
                       "kind": "discovery",
                       "headline": "Play this next: Orquesta Akokán",
                       "text": "Both bands record live to tape and play 1970s-style salsa dura.",
@@ -110,7 +109,7 @@
                     },
                     {
                       "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
-                      "order": 4,
+                      "order": 2,
                       "kind": "support",
                       "headline": "Support Bio Ritmo",
                       "text": "Buy the records on Bandcamp.",
@@ -164,7 +163,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "description": "Queues a job that writes a new set of stories and adds it to the artist's stories when it finishes; earlier stories are kept. A story citing a page the artist already has a story on, or a support link already used, is skipped, so regenerating doesn't repeat itself. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
         "parameters": [
           {
             "name": "id",
@@ -302,7 +301,7 @@
           "order": {
             "type": "integer",
             "minimum": 0,
-            "description": "Position in the set, from 0. Stories are returned in this order."
+            "description": "Position in the returned list, from 0: newest set first, each set in its own order."
           },
           "kind": {
             "type": "string",
@@ -311,7 +310,7 @@
               "discovery",
               "support"
             ],
-            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; always last."
+            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last in its set."
           },
           "headline": {
             "type": "string",
