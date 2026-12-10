@@ -164,7 +164,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Only the artist's approved claimant or an admin can call it; a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Any signed-in Music Nerd user can call it, and the caller is recorded; a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
         "parameters": [
           {
             "name": "id",
@@ -240,20 +240,6 @@
               }
             }
           },
-          "403": {
-            "description": "The user is neither the artist's claimant nor an admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "status": "error",
-                  "error": "Not your artist"
-                }
-              }
-            }
-          },
           "404": {
             "description": "No artist with this ID.",
             "content": {
@@ -292,7 +278,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       }
     },
     "schemas": {

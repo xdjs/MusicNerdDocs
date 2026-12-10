@@ -118,7 +118,7 @@
                   }
                 },
                 "regenerateStories": {
-                  "summary": "tools/call regenerate_stories (claimant or admin)",
+                  "summary": "tools/call regenerate_stories (anyone signed in)",
                   "value": {
                     "jsonrpc": "2.0",
                     "id": 6,
