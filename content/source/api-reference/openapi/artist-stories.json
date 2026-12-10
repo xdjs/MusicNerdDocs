@@ -3,7 +3,7 @@
   "info": {
     "title": "Artist stories",
     "version": "0.1.0",
-    "description": "Short stories about an artist, opened from the story button on their artist page: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. Each regeneration adds a new set and keeps the earlier ones; the stories are the same for every reader."
+    "description": "Short stories about an artist."
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Public. Returns every story the artist has, newest first: the newest set comes first, each set in its own order (artist stories, then discovery, then support). Regenerating adds stories and never deletes them, so the list grows; the client decides how many to show (Music Nerd's artist page shows the newest 5). Also returns whether a new set is being made. An artist with no stories returns an empty list. To make a new set, see [Regenerate stories](/api-reference/stories/regenerate).",
+        "description": "Returns every story the artist has, newest first. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
@@ -41,7 +41,7 @@
                     "status",
                     "artistId",
                     "generatedAt",
-                    "regenerating",
+                    "generating",
                     "stories"
                   ],
                   "properties": {
@@ -60,7 +60,7 @@
                       "format": "date-time",
                       "description": "When the newest set was made; `null` if never."
                     },
-                    "regenerating": {
+                    "generating": {
                       "type": "boolean",
                       "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
                     },
@@ -76,7 +76,7 @@
                   "status": "ok",
                   "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
                   "generatedAt": "2026-12-08T15:04:05Z",
-                  "regenerating": false,
+                  "generating": false,
                   "stories": [
                     {
                       "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
@@ -156,14 +156,14 @@
         }
       },
       "post": {
-        "summary": "Regenerate an artist's stories",
-        "operationId": "regenerateArtistStories",
+        "summary": "Generate an artist's stories",
+        "operationId": "generateArtistStories",
         "security": [
           {
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and adds it to the artist's stories when it finishes; earlier stories are kept. A story citing a page the artist already has a story on, or a support link already used, is skipped, so regenerating doesn't repeat itself. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "description": "Creates a job that writes new stories and adds them to the artist's stories when it finishes; earlier stories are kept. A story citing a page the artist already has a story on, or a support link already used, is skipped, so generating doesn't repeat itself. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
         "parameters": [
           {
             "name": "id",

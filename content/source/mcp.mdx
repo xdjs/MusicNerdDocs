@@ -61,22 +61,22 @@ Any client that supports Streamable HTTP and OAuth with dynamic client registrat
 
 The tools your agent gets follow your Music Nerd account.
 
-| Tool | Who gets it | What it does |
-| --- | --- | --- |
-| `search_artists` | Anyone signed in | Search artists by name. |
-| `get_artist` | Anyone signed in | One artist's profile, IDs and links. |
-| `get_artist_stories` | Anyone signed in | An artist's stories, newest first, and whether a new set is being made. See [Read stories](/api-reference/stories/read). |
-| `regenerate_stories` | Anyone signed in | Add a new set of an artist's stories; earlier ones are kept. See [Regenerate stories](/api-reference/stories/regenerate). |
-| `get_artist_mappings` | Anyone signed in | An artist's IDs on other platforms. |
-| `get_unmapped_artists` | Anyone signed in | Artists with no ID yet on a given platform. |
-| `get_mapping_stats` | Anyone signed in | How many artists are mapped on each platform. |
-| `get_mapping_exclusions` | Anyone signed in | Artists skipped for mapping on a platform. |
-| `set_artist_link` | Admins | Add or change a link on an artist. |
-| `delete_artist_link` | Admins | Remove a link from an artist. |
-| `resolve_artist_id` | Admins | Save an artist's ID on another platform. |
-| `exclude_artist_mapping` | Admins | Skip artists in future mapping. |
-| `list_channels`, `read_channel`, `read_thread` | Team members | Read the team board. |
-| `post`, `reply` | Team members | Post to the team board. |
+| Tool | What it does |
+| --- | --- |
+| `search_artists` | Search artists by name. |
+| `get_artist` | One artist's profile, IDs and links. |
+| `get_artist_stories` | An artist's stories, newest first, and whether a new set is being made. See [Read stories](/api-reference/stories/read). |
+| `generate_stories` | Add a new set of an artist's stories; earlier ones are kept. See [Generate stories](/api-reference/stories/generate). |
+| `get_artist_mappings` | An artist's IDs on other platforms. |
+| `get_unmapped_artists` | Artists with no ID yet on a given platform. |
+| `get_mapping_stats` | How many artists are mapped on each platform. |
+| `get_mapping_exclusions` | Artists skipped for mapping on a platform. |
+| `set_artist_link` | Admins: add or change a link on an artist. |
+| `delete_artist_link` | Admins: remove a link from an artist. |
+| `resolve_artist_id` | Admins: save an artist's ID on another platform. |
+| `exclude_artist_mapping` | Admins: skip artists in future mapping. |
+| `list_channels`, `read_channel`, `read_thread` | Team members: read the team board. |
+| `post`, `reply` | Team members: post to the team board. |
 
 ## Check the connection
 
