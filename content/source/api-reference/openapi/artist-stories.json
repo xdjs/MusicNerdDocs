@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Returns every story the artist has, newest first. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "description": "Returns every story the artist has, newest first, in display order. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
@@ -80,7 +80,6 @@
                   "stories": [
                     {
                       "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
-                      "order": 0,
                       "kind": "artist",
                       "headline": "A salsa band that started in a Richmond college town",
                       "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
@@ -93,7 +92,6 @@
                     },
                     {
                       "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
-                      "order": 1,
                       "kind": "discovery",
                       "headline": "Play this next: Orquesta Akokán",
                       "text": "Both bands record live to tape and play 1970s-style salsa dura.",
@@ -109,7 +107,6 @@
                     },
                     {
                       "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
-                      "order": 2,
                       "kind": "support",
                       "headline": "Support Bio Ritmo",
                       "text": "Buy the records on Bandcamp.",
@@ -285,7 +282,6 @@
         "type": "object",
         "required": [
           "id",
-          "order",
           "kind",
           "headline",
           "text",
@@ -297,11 +293,6 @@
           "id": {
             "type": "string",
             "format": "uuid"
-          },
-          "order": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Position in the returned list, from 0: newest set first, each set in its own order."
           },
           "kind": {
             "type": "string",
