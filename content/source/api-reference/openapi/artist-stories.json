@@ -3,7 +3,7 @@
   "info": {
     "title": "Artist stories",
     "version": "0.1.0",
-    "description": "Short stories about an artist, opened from the story button on their artist page: up to two about the artist, up to two about artists to play next, and a support story when the artist has a support link. One set per artist, the same for every reader."
+    "description": "Short stories about an artist."
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Public. Returns the artist's current stories in order, and whether a new set is being made. An artist with no stories returns an empty list. During a regeneration the previous set is still returned until the new one replaces it; to start one, see [Regenerate stories](/api-reference/stories/regenerate).",
+        "description": "Returns every story the artist has, newest first, in display order. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
@@ -32,7 +32,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The current set.",
+            "description": "Every story, newest first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41,7 +41,7 @@
                     "status",
                     "artistId",
                     "generatedAt",
-                    "regenerating",
+                    "generating",
                     "stories"
                   ],
                   "properties": {
@@ -58,15 +58,14 @@
                         "null"
                       ],
                       "format": "date-time",
-                      "description": "When the current set was made; `null` if never."
+                      "description": "When the newest set was made; `null` if never."
                     },
-                    "regenerating": {
+                    "generating": {
                       "type": "boolean",
                       "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
                     },
                     "stories": {
                       "type": "array",
-                      "maxItems": 5,
                       "items": {
                         "$ref": "#/components/schemas/Story"
                       }
@@ -77,11 +76,10 @@
                   "status": "ok",
                   "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
                   "generatedAt": "2026-12-08T15:04:05Z",
-                  "regenerating": false,
+                  "generating": false,
                   "stories": [
                     {
                       "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
-                      "order": 0,
                       "kind": "artist",
                       "headline": "A salsa band that started in a Richmond college town",
                       "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
@@ -94,7 +92,6 @@
                     },
                     {
                       "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
-                      "order": 2,
                       "kind": "discovery",
                       "headline": "Play this next: Orquesta Akokán",
                       "text": "Both bands record live to tape and play 1970s-style salsa dura.",
@@ -110,7 +107,6 @@
                     },
                     {
                       "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
-                      "order": 4,
                       "kind": "support",
                       "headline": "Support Bio Ritmo",
                       "text": "Buy the records on Bandcamp.",
@@ -157,14 +153,14 @@
         }
       },
       "post": {
-        "summary": "Regenerate an artist's stories",
-        "operationId": "regenerateArtistStories",
+        "summary": "Generate an artist's stories",
+        "operationId": "generateArtistStories",
         "security": [
           {
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "description": "Creates a job that writes new artist stories; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
         "parameters": [
           {
             "name": "id",
@@ -286,7 +282,6 @@
         "type": "object",
         "required": [
           "id",
-          "order",
           "kind",
           "headline",
           "text",
@@ -299,11 +294,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "order": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Position in the set, from 0. Stories are returned in this order."
-          },
           "kind": {
             "type": "string",
             "enum": [
@@ -311,7 +301,7 @@
               "discovery",
               "support"
             ],
-            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; always last."
+            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last in its set."
           },
           "headline": {
             "type": "string",

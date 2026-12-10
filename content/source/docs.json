@@ -237,7 +237,7 @@
             "group": "Artist stories",
             "pages": [
               "api-reference/stories/read",
-              "api-reference/stories/regenerate"
+              "api-reference/stories/generate"
             ]
           },
           {
