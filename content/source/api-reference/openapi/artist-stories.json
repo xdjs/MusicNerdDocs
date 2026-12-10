@@ -164,7 +164,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. Any signed-in Music Nerd user can call it, and the caller is recorded; a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
+        "description": "Queues a job that writes a new set of stories and replaces the current set when it finishes. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `regenerating`.",
         "parameters": [
           {
             "name": "id",
