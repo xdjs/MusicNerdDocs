@@ -41,6 +41,21 @@ Each site issues tokens for its own API. A token from musicnerd.net works with t
 | `401` `Not signed in` | No token, an invalid or expired token, or no Music Nerd user for it. |
 | `403` `Not your artist` | The user is neither the artist's claimant nor an admin. |
 
+## API key
+
+Access tokens expire after about an hour, which suits a person, not a server. A server can use an API key instead: it acts as the user who made it, anywhere an access token works, and lasts until it is revoked.
+
+1. With your access token, call [Create an API key](/api-reference/api-keys/create) with a name for it. The response is the only time the key is shown: Music Nerd stores only its SHA-256 hash.
+2. Send it on each request, like an access token:
+
+```bash
+--header 'Authorization: Bearer mn_key_...'
+```
+
+Keep it secret: anyone with the key can act as you. [List API keys](/api-reference/api-keys/list) shows your keys by name, and [Revoke an API key](/api-reference/api-keys/revoke) stops one at once; requests with a revoked key get `401`. Keys are managed with an access token: an API key can't create, list or revoke keys (`403`).
+
+Requests made with a key are recorded with your user, like requests made with your access token.
+
 ## Scheduler secret
 
 `GET /api/research/advance` is the research scheduler that Vercel Cron calls. When the deployment sets `CRON_SECRET`, it requires `Authorization: Bearer <CRON_SECRET>`.
