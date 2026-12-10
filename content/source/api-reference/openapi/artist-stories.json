@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Returns every story at the level asked for, newest first; stories added by the same generation are ordered by kind (artist, album or track; discovery; support). Pass `track` and/or `album` for stories about what is playing: the track's stories, or if it has none the album's, or if that has none the artist's. `level` says which you got. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "description": "Returns every story, newest first; stories added by the same generation are ordered by kind (artist, album or track; discovery; support). Pass `track` and/or `album` for stories about what is playing: the track's stories, or if it has none the album's, or if that has none the artist's. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
@@ -64,7 +64,6 @@
                   "required": [
                     "status",
                     "artistId",
-                    "level",
                     "generating",
                     "stories"
                   ],
@@ -75,15 +74,6 @@
                     "artistId": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "level": {
-                      "type": "string",
-                      "enum": [
-                        "track",
-                        "album",
-                        "artist"
-                      ],
-                      "description": "Which stories these are: the track's, the album's, or the artist's (the fallback, and the only level when no `track` or `album` is sent)."
                     },
                     "generating": {
                       "type": "boolean",
@@ -100,7 +90,6 @@
                 "example": {
                   "status": "ok",
                   "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
-                  "level": "artist",
                   "generating": false,
                   "stories": [
                     {
@@ -376,7 +365,7 @@
               "discovery",
               "support"
             ],
-            "description": "`artist`, `album` or `track`: a story about the artist, album or track (the level you read). `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last among the stories added by the same generation."
+            "description": "`artist`, `album` or `track`: a story about the artist, album or track. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last among the stories added by the same generation."
           },
           "headline": {
             "type": "string",
