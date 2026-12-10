@@ -184,7 +184,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Creates a job that writes new artist stories, or with `track` and/or `album` in the body, stories about that track (with the album as context) or that album; earlier stories are kept. One stories job runs per artist at a time: a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
+        "description": "Creates a job that writes new stories for an artist, album or track; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
         "parameters": [
           {
             "name": "id",

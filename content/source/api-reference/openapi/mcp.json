@@ -104,13 +104,13 @@
                   }
                 },
                 "getArtistStories": {
-                  "summary": "tools/call get_artist_stories",
+                  "summary": "tools/call get_stories",
                   "value": {
                     "jsonrpc": "2.0",
                     "id": 7,
                     "method": "tools/call",
                     "params": {
-                      "name": "get_artist_stories",
+                      "name": "get_stories",
                       "arguments": {
                         "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
                       }
