@@ -3,7 +3,7 @@
   "info": {
     "title": "Artist stories",
     "version": "0.1.0",
-    "description": "Short stories about an artist."
+    "description": "Short stories about an artist, or one of their albums or tracks."
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Returns every story the artist has, newest first, in display order. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "description": "Returns every story at the level asked for, newest first, in display order: the newest set first, then by kind (artist, album or track; discovery; support). Pass `track` and/or `album` for stories about what is playing: the track's stories, or if it has none the album's, or if that has none the artist's. `level` says which you got. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
@@ -28,6 +28,30 @@
               "format": "uuid"
             },
             "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "required": false,
+            "description": "A track title. Returns that track's stories when it has some.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The track's title, as the app shows it. Matched without regard to case or surrounding spaces. A blank title counts as not sent."
+            },
+            "example": "Bilongo"
+          },
+          {
+            "name": "album",
+            "in": "query",
+            "required": false,
+            "description": "An album title. Returns that album's stories when the track has none (or no track was given).",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The album's title, as the app shows it. Matched without regard to case or surrounding spaces. A blank title counts as not sent."
+            },
+            "example": "Puerta del Sur"
           }
         ],
         "responses": {
@@ -40,6 +64,7 @@
                   "required": [
                     "status",
                     "artistId",
+                    "level",
                     "generatedAt",
                     "generating",
                     "stories"
@@ -51,6 +76,15 @@
                     "artistId": {
                       "type": "string",
                       "format": "uuid"
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "track",
+                        "album",
+                        "artist"
+                      ],
+                      "description": "Which stories these are: the track's, the album's, or the artist's (the fallback, and the only level when no `track` or `album` is sent). `generatedAt` is for this level."
                     },
                     "generatedAt": {
                       "type": [
@@ -75,6 +109,7 @@
                 "example": {
                   "status": "ok",
                   "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                  "level": "artist",
                   "generatedAt": "2026-12-08T15:04:05Z",
                   "generating": false,
                   "stories": [
@@ -123,15 +158,25 @@
             }
           },
           "400": {
-            "description": "The artist ID is not a UUID.",
+            "description": "The artist ID is not a UUID, or `track` or `album` is longer than 200 characters.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
-                "example": {
-                  "status": "error",
-                  "error": "artistId must be a UUID"
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "title": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be at most 200 characters"
+                    }
+                  }
                 }
               }
             }
@@ -160,7 +205,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Creates a job that writes new artist stories; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
+        "description": "Creates a job that writes new artist stories, or with `track` and/or `album` in the body, stories about that track (with the album as context) or that album; earlier stories are kept. One stories job runs per artist at a time: a second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
         "parameters": [
           {
             "name": "id",
@@ -209,15 +254,25 @@
             }
           },
           "400": {
-            "description": "The artist ID is not a UUID.",
+            "description": "The artist ID is not a UUID, or the body is not JSON, has another field, or `track` or `album` is not a string of at most 200 characters.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
-                "example": {
-                  "status": "error",
-                  "error": "artistId must be a UUID"
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "body": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be strings of at most 200 characters"
+                    }
+                  }
                 }
               }
             }
@@ -264,6 +319,34 @@
               }
             }
           }
+        },
+        "requestBody": {
+          "required": false,
+          "description": "Optional. No body, or neither field, makes the artist's stories.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "track": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Make stories about this track. `album` is passed along as context. A blank title counts as not sent."
+                  },
+                  "album": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Make stories about this album, or with `track`, the album the track is on. A blank title counts as not sent."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "track": "Bilongo",
+                "album": "Puerta del Sur"
+              }
+            }
+          }
         }
       }
     }
@@ -298,10 +381,12 @@
             "type": "string",
             "enum": [
               "artist",
+              "album",
+              "track",
               "discovery",
               "support"
             ],
-            "description": "`artist`: a story about the artist. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last in its set."
+            "description": "`artist`, `album` or `track`: a story about the artist, album or track (the level you read). `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; always last."
           },
           "headline": {
             "type": "string",
