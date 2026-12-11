@@ -912,11 +912,22 @@
               "maxLength": 200
             },
             "example": "Star Moles"
+          },
+          {
+            "name": "readOnly",
+            "in": "query",
+            "required": false,
+            "description": "Send `true` to save nothing: artists not yet in Music Nerd then come back with `id: null` and no `url`. Use it for search-as-you-type.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
           }
         ],
         "responses": {
           "200": {
-            "description": "The matching artists, best first; empty when nothing matches.",
+            "description": "The matching artists, best first; empty when nothing matches. With `readOnly=true`, artists not yet in Music Nerd are external results with `id: null`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -935,7 +946,14 @@
                     "artists": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/ListedArtist"
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/ListedArtist"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ExternalArtistResult"
+                          }
+                        ]
                       }
                     }
                   }
@@ -1583,7 +1601,7 @@
       },
       "ExternalArtistResult": {
         "type": "object",
-        "description": "A Spotify or Deezer artist not yet in Music Nerd. Returned only to Music Nerd's own pages; API clients get the artist added, with its id.",
+        "description": "A Spotify or Deezer artist not yet in Music Nerd. Returned only with `readOnly=true` (List artists by name) or to Music Nerd's own pages (Search artists).",
         "required": [
           "id",
           "name",
