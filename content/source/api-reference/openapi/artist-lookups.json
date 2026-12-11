@@ -897,9 +897,14 @@
     "/api/artists": {
       "get": {
         "summary": "List artists by name",
-        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
+        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.",
         "operationId": "listArtists",
-        "security": [],
+        "security": [
+          {},
+          {
+            "privyBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "name",
@@ -1768,6 +1773,14 @@
             }
           }
         ]
+      }
+    },
+    "securitySchemes": {
+      "privyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Access token",
+        "description": "Optional. The signed-in user's access token (copy it at https://musicnerd.net/access) or an MCP OAuth token. When sent, the call is recorded with who made it."
       }
     }
   }
