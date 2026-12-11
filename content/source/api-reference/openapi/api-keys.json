@@ -1,0 +1,335 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Music Nerd API: API keys",
+    "version": "1.0.0",
+    "description": "Long-lived API keys for servers. A key acts as the user who made it, anywhere an access token works, and lasts until it is revoked."
+  },
+  "servers": [
+    {
+      "url": "https://api.musicnerd.net",
+      "description": "Production"
+    },
+    {
+      "url": "https://musicnerd-api-staging.vercel.app",
+      "description": "Staging (staging database)"
+    }
+  ],
+  "paths": {
+    "/api/keys": {
+      "post": {
+        "summary": "Create an API key",
+        "operationId": "createApiKey",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Makes a key for the signed-in user. The response is the only time the key is shown: Music Nerd stores only a hash of it, so copy it now. Send it as `x-api-key: mn_sk_...` anywhere an access token works. You can also make keys on [API keys](https://musicnerd.net/keys) on musicnerd.net. Revoke it with [Revoke an API key](/api-reference/api-keys/revoke); see your keys with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "What the key is for, so you can tell your keys apart."
+                  }
+                }
+              },
+              "example": {
+                "name": "SleeveNote server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "key",
+                    "apiKey"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "description": "The key. Shown once."
+                    },
+                    "apiKey": {
+                      "$ref": "#/components/schemas/ApiKey"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "key": "mn_sk_EXAMPLE_ONLY_NOT_A_REAL_KEY",
+                  "apiKey": {
+                    "id": "0b1f6a2e-5c4d-4e8f-9a7b-3c2d1e0f9a8b",
+                    "name": "SleeveNote server",
+                    "createdAt": "2026-12-10T21:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is missing, empty or longer than 100 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "name must be 1 to 100 characters"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NotSignedIn"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyCannotManageKeys"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "get": {
+        "summary": "List API keys",
+        "operationId": "listApiKeys",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "The signed-in user's keys that still work, newest first. Keys themselves are never shown again; tell them apart by name. Make one with [Create an API key](/api-reference/api-keys/create). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "responses": {
+          "200": {
+            "description": "The keys.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "keys"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ApiKey"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "keys": [
+                    {
+                      "id": "0b1f6a2e-5c4d-4e8f-9a7b-3c2d1e0f9a8b",
+                      "name": "SleeveNote server",
+                      "createdAt": "2026-12-10T21:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NotSignedIn"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyCannotManageKeys"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/keys/{id}": {
+      "delete": {
+        "summary": "Revoke an API key",
+        "operationId": "revokeApiKey",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Revokes one of the signed-in user's keys; requests with it get `401` at once. Answers 200 when the key is already revoked, gone or isn't the user's. Find the ID with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "0b1f6a2e-5c4d-4e8f-9a7b-3c2d1e0f9a8b",
+            "description": "The key's ID, from the list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NotSignedIn"
+          },
+          "403": {
+            "$ref": "#/components/responses/KeyCannotManageKeys"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "privyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Access token",
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The key's ID. Not the key itself."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name given when the key was made, like `SleeveNote server`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "responses": {
+      "NotSignedIn": {
+        "description": "No token, or an invalid or expired one.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "error",
+              "error": "Not signed in"
+            }
+          }
+        }
+      },
+      "KeyCannotManageKeys": {
+        "description": "The request used an API key. Keys are managed with a signed-in access token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "error",
+              "error": "Manage API keys with a signed-in access token"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "The database could not be read or written.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": "error",
+              "error": "Internal server error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

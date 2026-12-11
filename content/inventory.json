@@ -1,11 +1,12 @@
 {
-  "navigationPages": 137,
+  "navigationPages": 140,
   "guidePages": 6,
-  "apiPages": 131,
+  "apiPages": 134,
   "specifications": [
     "accounts.json",
     "activity.json",
     "admin.json",
+    "api-keys.json",
     "artist-bio.json",
     "artist-images.json",
     "artist-latest.json",
