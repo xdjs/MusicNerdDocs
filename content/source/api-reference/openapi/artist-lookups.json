@@ -422,7 +422,7 @@
     "/api/searchArtists": {
       "post": {
         "summary": "Search artists",
-        "description": "Searches Music Nerd and Deezer by name, or resolves a Spotify/Deezer artist ID or artist URL. Exact saved provider ownership is returned first without a direct provider lookup. Saved explicit URLs/URIs need no provider requests. Bare IDs also run the normal ranked name search so numeric artist names remain searchable, including when direct lookup is unavailable. Conflicting saved ownership returns 409 instead of presenting either profile as authoritative. Otherwise a direct lookup returns an external result for the existing add/review flow, without creating or linking an artist.",
+        "description": "Searches Music Nerd and Deezer by name, or resolves a Spotify/Deezer artist ID or artist URL. Exact saved provider ownership is returned first without a direct provider lookup. Saved explicit URLs/URIs need no provider requests. Bare IDs also run the normal ranked name search so numeric artist names remain searchable, including when direct lookup is unavailable. Conflicting saved ownership returns 409 instead of presenting either profile as authoritative.\n\n**Every result has a Music Nerd `id` for API clients.** A Spotify or Deezer artist not yet in Music Nerd is added as a bare artist (its name and that platform's ID, no research) and returned with its new `id`. One artist per platform ID: a later search returns the same `id`. Requests from Music Nerd's own pages (musicnerd.net, staging and its previews) are left as they were: those results keep `id: null` so the add flow can review likely duplicates.\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
         "operationId": "searchArtists",
         "security": [],
         "requestBody": {
@@ -458,7 +458,7 @@
         },
         "responses": {
           "200": {
-            "description": "Ranked name results or exact provider identity results. Local artists carry public identity/link columns with bio null; external artists have id null. A missing provider artist returns no direct result. Bare inputs retain usable local/external name matches even when direct lookup is unavailable, and are not cached so a later request can recover the direct identity.",
+            "description": "Ranked name results or exact provider identity results. Local artists carry public identity/link columns with bio null. For API clients every result is a local artist with an `id`; on Music Nerd's own pages, artists not yet in Music Nerd come back as external results with id null. A missing provider artist returns no direct result. Bare inputs retain usable local/external name matches even when direct lookup is unavailable, and are not cached so a later request can recover the direct identity.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1477,7 +1477,7 @@
       },
       "ExternalArtistResult": {
         "type": "object",
-        "description": "A Spotify or Deezer artist not yet in Music Nerd.",
+        "description": "A Spotify or Deezer artist not yet in Music Nerd. Returned only to Music Nerd's own pages; API clients get the artist added, with its id.",
         "required": [
           "id",
           "name",

@@ -240,6 +240,108 @@
           }
         }
       }
+    },
+    "/api/artists": {
+      "get": {
+        "summary": "Get an artist by name",
+        "description": "Returns the one artist that best matches `name`: the top result of [Search artists](/api-reference/lookups/search-artists). An artist found only on Deezer or Spotify is added to Music Nerd first (name and platform ID, no research), so the result always has an `id` to use with the other artist endpoints, such as [Read stories](/api-reference/stories/read).\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
+        "operationId": "getArtistByName",
+        "security": [],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "The artist's name. Matched the way search matches it: exact names first, then close ones.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "example": "Star Moles"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artist"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artist": {
+                      "$ref": "#/components/schemas/ArtistMatch"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artist": {
+                    "id": "6cb3d81a-3d02-4c57-a711-bb7902a9af1b",
+                    "name": "Star Moles",
+                    "spotify": null,
+                    "deezer": "99477362",
+                    "imageUrl": "https://e-cdns-images.dzcdn.net/images/artist/0000000000000000deadbeef/250x250-000000-80-0-0.jpg",
+                    "url": "https://musicnerd.net/artist/6cb3d81a-3d02-4c57-a711-bb7902a9af1b"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`name` is missing, blank or longer than 200 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "name is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Neither Music Nerd nor Deezer has an artist by that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Deezer couldn't be reached and Music Nerd has no match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist search is unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -307,6 +409,52 @@
           "imageUrl": {
             "type": "string",
             "description": "Their profile image, when one was uploaded."
+          }
+        }
+      },
+      "ArtistMatch": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "spotify",
+          "deezer",
+          "imageUrl",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The artist's Music Nerd ID. Staging and production IDs differ."
+          },
+          "name": {
+            "type": "string"
+          },
+          "spotify": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Spotify artist ID."
+          },
+          "deezer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deezer artist ID."
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The artist's musicnerd.net profile, e.g. for a QR code."
           }
         }
       }

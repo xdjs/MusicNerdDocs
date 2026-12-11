@@ -195,7 +195,8 @@
       {
         "group": "Artists",
         "pages": [
-          "api-reference/artists/add-artist"
+          "api-reference/artists/add-artist",
+          "api-reference/artists/get-artist-by-name"
         ]
       },
       {
