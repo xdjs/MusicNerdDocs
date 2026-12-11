@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { cache } from 'react';
 import path from 'node:path';
+import { isSecurityOptional } from './docs/ui/isSecurityOptional';
 
 // OpenAPI is intentionally open-ended; the full source remains downloadable, including vendor extensions.
 export type ApiObject = Record<string, any>;
@@ -45,7 +46,7 @@ export function buildCurl({method,endpoint,spec,operation,pathItem={},baseUrl}:{
  const lines=[`curl --request ${method}`,`  --url ${shellQuote(base+route+(query.size?`?${query}`:''))}`];
  const security=operation.security??spec.security;
  const scheme=security?.length?spec.components?.securitySchemes?.[Object.keys(security[0])[0]]:undefined;
- if(security?.length!==0)lines.push(`  --header ${shellQuote(scheme?.scheme==='bearer'?'Authorization: Bearer YOUR_TOKEN':`${scheme?.name||'x-api-key'}: YOUR_API_KEY`)}`);
+ if(security?.length!==0&&!isSecurityOptional(security))lines.push(`  --header ${shellQuote(scheme?.scheme==='bearer'?'Authorization: Bearer YOUR_TOKEN':`${scheme?.name||'x-api-key'}: YOUR_API_KEY`)}`);
  for(const parameter of parameters.filter(parameter=>parameter.in==='header'&&parameter.required&&parameter.name!==scheme?.name&&parameter.name.toLowerCase()!=='x-api-key'))lines.push(`  --header ${shellQuote(`${parameter.name}: ${parameter.example??parameter.schema?.example??'YOUR_VALUE'}`)}`);
  const body=resolveReference(operation.requestBody,spec);
  const mediaType=body.content?.['application/json']?'application/json':Object.keys(body.content||{})[0];
