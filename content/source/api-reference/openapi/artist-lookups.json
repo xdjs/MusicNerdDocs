@@ -898,7 +898,7 @@
     "/api/artists": {
       "get": {
         "summary": "List artists by name",
-        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.",
+        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.\n\nReplaces the deprecated `POST /api/searchArtists`: same search, same list.",
         "operationId": "listArtists",
         "security": [
           {},
