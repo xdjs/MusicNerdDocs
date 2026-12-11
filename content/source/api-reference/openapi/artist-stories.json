@@ -184,7 +184,7 @@
             "privyBearer": []
           },
           {
-            "apiKeyBearer": []
+            "apiKey": []
           }
         ],
         "description": "Creates a job that writes new stories for an artist, album or track; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
@@ -341,11 +341,11 @@
         "bearerFormat": "Access token",
         "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       },
-      "apiKeyBearer": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "API key",
-        "description": "A long-lived API key (`mn_key_...`), for servers. Make one with [Create an API key](/api-reference/api-keys/create)."
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "A long-lived API key (`mn_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/keys) or with [Create an API key](/api-reference/api-keys/create)."
       }
     },
     "schemas": {

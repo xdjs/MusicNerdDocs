@@ -45,12 +45,14 @@ Each site issues tokens for its own API. A token from musicnerd.net works with t
 
 Access tokens expire after about an hour, which suits a person, not a server. A server can use an API key instead: it acts as the user who made it, anywhere an access token works, and lasts until it is revoked.
 
-1. With your access token, call [Create an API key](/api-reference/api-keys/create) with a name for it. The response is the only time the key is shown: Music Nerd stores only its SHA-256 hash.
-2. Send it on each request, like an access token:
+1. Make one on [API keys](https://musicnerd.net/keys) on musicnerd.net, or call [Create an API key](/api-reference/api-keys/create) with your access token. The key is shown once: Music Nerd stores only a hash of it.
+2. Send it on each request in the `x-api-key` header:
 
 ```bash
---header 'Authorization: Bearer mn_key_...'
+--header 'x-api-key: mn_sk_...'
 ```
+
+If a request carries both an access token and an API key, the access token is used.
 
 Keep it secret: anyone with the key can act as you. [List API keys](/api-reference/api-keys/list) shows your keys by name, and [Revoke an API key](/api-reference/api-keys/revoke) stops one at once; requests with a revoked key get `401`. Keys are managed with an access token: an API key can't create, list or revoke keys (`403`).
 

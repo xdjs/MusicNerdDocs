@@ -25,7 +25,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Makes a key for the signed-in user. The response is the only time the key is shown: Music Nerd stores only its SHA-256 hash, so copy it now. Send it as `Authorization: Bearer mn_key_...` anywhere an access token works. Revoke it with [Revoke an API key](/api-reference/api-keys/revoke); see your keys with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "description": "Makes a key for the signed-in user. The response is the only time the key is shown: Music Nerd stores only a hash of it, so copy it now. Send it as `x-api-key: mn_sk_...` anywhere an access token works. You can also make keys on [API keys](https://musicnerd.net/keys) on musicnerd.net. Revoke it with [Revoke an API key](/api-reference/api-keys/revoke); see your keys with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
         "requestBody": {
           "required": true,
           "content": {
@@ -80,7 +80,7 @@
                 },
                 "example": {
                   "status": "ok",
-                  "key": "mn_key_EXAMPLE_ONLY_NOT_A_REAL_KEY",
+                  "key": "mn_sk_EXAMPLE_ONLY_NOT_A_REAL_KEY",
                   "apiKey": {
                     "id": "0b1f6a2e-5c4d-4e8f-9a7b-3c2d1e0f9a8b",
                     "name": "SleeveNote server",
