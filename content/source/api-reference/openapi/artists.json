@@ -244,7 +244,7 @@
     "/api/artists": {
       "get": {
         "summary": "Get an artist by name",
-        "description": "Returns the one artist that best matches `name`: the top result of [Search artists](/api-reference/lookups/search-artists). An artist found only on Deezer or Spotify is added to Music Nerd first (name and platform ID, no research), so the result always has an `id` to use with the other artist endpoints, such as [Read stories](/api-reference/stories/read).\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
+        "description": "Returns the one artist that best matches `name`: the top result of [Search artists](/api-reference/lookups/search-artists).\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
         "operationId": "getArtistByName",
         "security": [],
         "parameters": [
