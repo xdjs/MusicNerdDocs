@@ -64,7 +64,7 @@ export async function EndpointPage({page,footer}:{page:DocPage;footer?:ReactNode
    <h1>{page.title}</h1>
    {lead&&<p className="mn-lead"><DocInlineDescription text={lead}/></p>}
    {rest&&<DocDescription text={rest}/>}
-   {operation.deprecated&&<aside className="docs-callout docs-callout-warning"><span>Deprecated</span><p>This endpoint is marked deprecated in the source specification.</p></aside>}
+   {operation.deprecated&&<aside className="docs-callout docs-callout-warning"><span>Deprecated</span><p>This endpoint will be removed. Use the replacement named above.</p></aside>}
    <CopyPage slug={page.slug}/>
    <div className="mn-endpoint-bar"><EndpointPath method={page.api.method} path={page.api.path}/><TryIt operation={playground} baseUrl={siteConfig.apiUrl} staging={isStagingApiUrl(siteConfig.apiUrl)} title={page.title} lead={lead&&<DocInlineDescription text={lead}/>} endpoints={endpoints} descriptions={{auth:playground.authDescription?<DocInlineDescription text={playground.authDescription}/>:undefined,params:Object.fromEntries(playground.parameters.filter(param=>param.description).map(param=>[`${param.in}:${param.name}`,<DocInlineDescription key={param.name} text={param.description}/>]))}}/></div>
   </header>

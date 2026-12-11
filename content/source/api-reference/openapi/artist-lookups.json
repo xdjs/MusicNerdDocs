@@ -421,8 +421,8 @@
     },
     "/api/searchArtists": {
       "post": {
-        "summary": "Search artists",
-        "description": "Searches Music Nerd and Deezer by name, or resolves a Spotify/Deezer artist ID or artist URL. Exact saved provider ownership is returned first without a direct provider lookup. Saved explicit URLs/URIs need no provider requests. Bare IDs also run the normal ranked name search so numeric artist names remain searchable, including when direct lookup is unavailable. Conflicting saved ownership returns 409 instead of presenting either profile as authoritative.\n\n**Every result has a Music Nerd `id` for API clients.** A Spotify or Deezer artist not yet in Music Nerd is added as a bare artist (its name and that platform's ID, no research) and returned with its new `id`. One artist per platform ID: a later search returns the same `id`. Requests from Music Nerd's own pages (musicnerd.net, staging and its previews) are left as they were: those results keep `id: null` so the add flow can review likely duplicates.\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
+        "summary": "Search artists (deprecated)",
+        "description": "**Deprecated:** use [List artists by name](/api-reference/lookups/list-artists) (`GET /api/artists?name=`) instead. It returns the same list, each artist with an `id` and a `url` to its musicnerd.net profile. This endpoint will be removed.\n\nSearches Music Nerd and Deezer by name, or resolves a Spotify/Deezer artist ID or artist URL. Exact saved provider ownership is returned first without a direct provider lookup. Saved explicit URLs/URIs need no provider requests. Bare IDs also run the normal ranked name search so numeric artist names remain searchable, including when direct lookup is unavailable. Conflicting saved ownership returns 409 instead of presenting either profile as authoritative.\n\n**Every result has a Music Nerd `id` for API clients.** A Spotify or Deezer artist not yet in Music Nerd is added as a bare artist (its name and that platform's ID, no research) and returned with its new `id`. One artist per platform ID: a later search returns the same `id`. Requests from Music Nerd's own pages (musicnerd.net, staging and its previews) are left as they were: those results keep `id: null` so the add flow can review likely duplicates.\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
         "operationId": "searchArtists",
         "security": [],
         "requestBody": {
@@ -581,7 +581,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/trackLinks": {
@@ -910,7 +911,7 @@
             "name": "name",
             "in": "query",
             "required": true,
-            "description": "The artist's name, or a Spotify/Deezer artist ID or URL, as [Search artists](/api-reference/lookups/search-artists) takes it.",
+            "description": "Artist name, 22-character Spotify ID, positive numeric Deezer ID, `spotify:artist:<id>`, or an HTTPS artist URL on open.spotify.com or deezer.com. Track, album and other URLs return 400.",
             "schema": {
               "type": "string",
               "minLength": 1,
