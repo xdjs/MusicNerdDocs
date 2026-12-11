@@ -893,6 +893,112 @@
           }
         }
       }
+    },
+    "/api/artists": {
+      "get": {
+        "summary": "List artists by name",
+        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.\n\nNo credentials needed. A Bearer token (Privy or MCP OAuth) is accepted and records who called.",
+        "operationId": "listArtists",
+        "security": [],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "The artist's name, or a Spotify/Deezer artist ID or URL, as [Search artists](/api-reference/lookups/search-artists) takes it.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "example": "Star Moles"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching artists, best first; empty when nothing matches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artists"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ListedArtist"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artists": [
+                    {
+                      "id": "6cb3d81a-0000-4000-8000-000000000000",
+                      "name": "Example Artist",
+                      "spotify": "4Z8W4fKeB5YxbusRsdQVPb",
+                      "deezer": "11600",
+                      "bandcamp": null,
+                      "youtube": null,
+                      "youtubechannel": null,
+                      "instagram": "exampleartist",
+                      "x": "exampleartist",
+                      "facebook": null,
+                      "tiktok": null,
+                      "customImage": null,
+                      "match_type": 0,
+                      "bio": null,
+                      "isExternalOnly": false,
+                      "imageUrl": "https://e-cdns-images.dzcdn.net/images/artist/0000000000000000deadbeef/250x250-000000-80-0-0.jpg",
+                      "matchScore": 0,
+                      "linkCount": 2,
+                      "url": "https://musicnerd.net/artist/6cb3d81a-0000-4000-8000-000000000000"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`name` is missing, blank, longer than 200 characters, or an unsupported URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "name is required"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Deezer or Spotify couldn't be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist search is unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1592,6 +1698,44 @@
             "description": "Research submissions: a numeric string all-time, an integer in a period."
           }
         }
+      },
+      "ListArtistsError": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "ListedArtist": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SearchArtistResult"
+          },
+          {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The artist's musicnerd.net profile, e.g. for a QR code."
+              }
+            }
+          }
+        ]
       }
     }
   }
