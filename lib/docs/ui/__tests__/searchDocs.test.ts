@@ -25,4 +25,9 @@ describe("searchDocs", () => {
     const many = Array.from({ length: 40 }, (_, index) => page(`p${index}`, `Page ${index}`, "shared"));
     expect(searchDocs(many, "shared")).toHaveLength(30);
   });
+
+  it("leaves out deprecated endpoints so readers find their replacement", () => {
+    const withDeprecated = [...pages, { ...page("api-reference/lookups/search-artists", "Search artists (deprecated)", "search artists", "/api/searchArtists"), deprecated: true }];
+    expect(searchDocs(withDeprecated, "search artists")).toEqual([]);
+  });
 });
