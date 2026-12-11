@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Returns every story, newest first; stories added by the same generation are ordered by kind (artist, album or track; discovery; support). Pass `track` and/or `album` for stories about what is playing: the track's stories, or if it has none the album's, or if that has none the artist's. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "description": "Returns stories for an artist, album or track, newest first. To add stories, see [Generate stories](/api-reference/stories/generate).",
         "parameters": [
           {
             "name": "id",
