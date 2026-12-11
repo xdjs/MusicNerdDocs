@@ -1010,7 +1010,7 @@
                 },
                 "example": {
                   "status": "error",
-                  "error": "This artist ID has conflicting saved profiles."
+                  "error": "This artist ID has conflicting saved profiles. Please try searching by name."
                 }
               }
             }
