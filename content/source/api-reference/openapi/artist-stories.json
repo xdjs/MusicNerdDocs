@@ -345,7 +345,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "x-api-key",
-        "description": "A long-lived API key (`mn_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/keys) or with [Create an API key](/api-reference/api-keys/create)."
+        "description": "A long-lived API key (`nerd_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/access) or with [Create an API key](/api-reference/api-keys/create)."
       }
     },
     "schemas": {

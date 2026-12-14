@@ -45,11 +45,11 @@ Each site issues tokens for its own API. A token from musicnerd.net works with t
 
 Access tokens expire after about an hour, which suits a person, not a server. A server can use an API key instead: it acts as the user who made it, anywhere an access token works, and lasts until it is revoked.
 
-1. Make one on [API keys](https://musicnerd.net/keys) on musicnerd.net, or call [Create an API key](/api-reference/api-keys/create) with your access token. The key is shown once: Music Nerd stores only a hash of it.
+1. Make one on [API keys](https://musicnerd.net/access) on musicnerd.net, or call [Create an API key](/api-reference/api-keys/create) with your access token. The key is shown once: Music Nerd stores only a hash of it.
 2. Send it on each request in the `x-api-key` header:
 
 ```bash
---header 'x-api-key: mn_sk_...'
+--header 'x-api-key: nerd_sk_...'
 ```
 
 If a request carries both an access token and an API key, the access token is used.
