@@ -133,6 +133,14 @@
             ]
           },
           {
+            "group": "API keys",
+            "pages": [
+              "api-reference/api-keys/create",
+              "api-reference/api-keys/list",
+              "api-reference/api-keys/revoke"
+            ]
+          },
+          {
             "group": "Team",
             "pages": [
               "api-reference/team/member"
