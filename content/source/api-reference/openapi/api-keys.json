@@ -25,7 +25,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Makes a key for the signed-in user. The response is the only time the key is shown: Music Nerd stores only a hash of it, so copy it now. Send it as `x-api-key: nerd_sk_...` anywhere an access token works. You can also make keys on [API keys](https://musicnerd.net/access) on musicnerd.net. Revoke it with [Revoke an API key](/api-reference/api-keys/revoke); see your keys with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "description": "Makes an API key for the signed-in user, for servers to send as `x-api-key`. The key is in the response and is never shown again.",
         "requestBody": {
           "required": true,
           "content": {
@@ -123,7 +123,7 @@
             "privyBearer": []
           }
         ],
-        "description": "The signed-in user's keys that still work, newest first. Keys themselves are never shown again; tell them apart by name. Make one with [Create an API key](/api-reference/api-keys/create). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "description": "Lists the signed-in user's active API keys, newest first, by name. The keys themselves aren't returned.",
         "responses": {
           "200": {
             "description": "The keys.",
@@ -184,7 +184,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Revokes one of the signed-in user's keys; requests with it get `401` at once. Answers 200 when the key is already revoked, gone or isn't the user's. Find the ID with [List API keys](/api-reference/api-keys/list). Manage keys with your signed-in access token; an API key can't create, list or revoke keys.",
+        "description": "Revokes one of the signed-in user's API keys; requests with it get `401` at once. Returns 200 even if the key was already revoked or isn't theirs.",
         "parameters": [
           {
             "name": "id",
