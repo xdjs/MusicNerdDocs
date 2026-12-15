@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Returns stories for an artist, album or track, newest first. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "description": "Read saved stories for an artist. By default, `stories` is an array from the first saved level with results. The order is track, album, then artist.\n\nFor all three lists in one request, add `groupBy=scope`. Start with `stories.track`, fill gaps from `stories.album`, then use `stories.artist`. A general artist fact saved while researching a song belongs in the artist list. Related artists and collaborators follow the artist facts with `kind: discovery`. Each list can be empty. The grouped response omits support buttons and repeated stories.\n\nSend an album title to include its stories. Grouping excludes a song saved with a different album title. Titles alone cannot distinguish editions with identical names.\n\nBoth formats skip stories whose linked sources are private or no longer eligible. While `generating` is true, keep any available stories on screen and check again. Reading starts no research. Use [Generate stories](/api-reference/stories/generate) separately.",
         "parameters": [
           {
             "name": "id",
@@ -33,7 +33,7 @@
             "name": "track",
             "in": "query",
             "required": false,
-            "description": "A track title. Returns that track's stories when it has some.",
+            "description": "A track title. Pass the album title separately when known.",
             "schema": {
               "type": "string",
               "maxLength": 200,
@@ -45,18 +45,30 @@
             "name": "album",
             "in": "query",
             "required": false,
-            "description": "An album title. Returns that album's stories when the track has none (or no track was given).",
+            "description": "An album title. With groupBy=scope the album list is included even when the track has stories. Otherwise it supplies the next fallback.",
             "schema": {
               "type": "string",
               "maxLength": 200,
               "description": "The album's title, as the app shows it. Matched without regard to case or surrounding spaces. A blank title counts as not sent."
             },
             "example": "Puerta del Sur"
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "required": false,
+            "description": "Set to scope for separate track, album and artist lists. Omit for the usual array.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scope"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Every story, newest first.",
+            "description": "The usual list, or all three named lists when groupBy=scope.",
             "content": {
               "application/json": {
                 "schema": {
@@ -80,10 +92,47 @@
                       "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
                     },
                     "stories": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Story"
-                      }
+                      "description": "A list by default. The grouped form always includes every key.",
+                      "oneOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Story"
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "track",
+                            "album",
+                            "artist"
+                          ],
+                          "properties": {
+                            "track": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Story"
+                              },
+                              "description": "About this song."
+                            },
+                            "album": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Story"
+                              },
+                              "description": "About this album."
+                            },
+                            "artist": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Story"
+                              },
+                              "description": "Artist context, then related artists and collaborators labeled discovery."
+                            }
+                          }
+                        }
+                      ]
                     }
                   }
                 },
@@ -137,7 +186,7 @@
             }
           },
           "400": {
-            "description": "The artist ID is not a UUID, or `track` or `album` is longer than 200 characters.",
+            "description": "An invalid artist ID, title or grouping. Send groupBy=scope once with only the optional track and album titles.",
             "content": {
               "application/json": {
                 "schema": {
