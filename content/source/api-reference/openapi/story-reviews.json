@@ -1,0 +1,596 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Artist story reviews",
+    "version": "0.1.0",
+    "description": "Review a fact for one artist using a personal session."
+  },
+  "servers": [
+    {
+      "url": "https://musicnerd-api.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/artist/{id}/stories/reviews": {
+      "get": {
+        "summary": "Read facts for review",
+        "operationId": "readStoryReviews",
+        "description": "Read the latest fact versions for this artist. Use a personal bearer token. Staff and approved claimants can review facts within their authority. A pending claim grants no access. A server key cannot authorize review.\n\n`flagged` selects disputes and withdrawals. `pending` filters the returned page for decisions still needed. Follow `nextBefore` when present, even after a short or empty page. Current rights determine which text and source fields are visible. Keep these results out of public players and caches.\n\nUse [Review a fact](/api-reference/stories/review) with its version ID and observed event count. For public cards use [Read stories](/api-reference/stories/read).",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "flagged",
+                "pending"
+              ],
+              "default": "all"
+            },
+            "description": "Review queue to read."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "Maximum records examined on this page."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Copy nextBefore from the previous page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current versions and an optional continuation. The server may withhold source or story fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inbox"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or duplicate field, missing value or unsupported request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Use a signed-in person’s bearer token. A server API key cannot authorize a review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account lacks review authority for this artist, scope or action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reviews are temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Review a fact",
+        "operationId": "reviewStoryFact",
+        "description": "Start with [Read facts for review](/api-reference/stories/reviews). Send a personal bearer token and one JSON decision against the current `versionId` and `eventCount`. No query parameters. Maximum body size is 8,192 bytes. Every action except `confirm` requires a note.\n\nAn approved claimant for the linked artist or an admin may confirm a pending or live fact, or dispute a current fact. A confirmation records feedback without granting publication. Only an admin can approve a pending version or withdraw it. A dispute removes the version from fresh reads. Restoring a disputed fact requires a newly staged correction and review. This endpoint cannot stage text.\n\nRead the inbox again on a conflict. [Read stories](/api-reference/stories/read) is the source of current public eligibility. Use only the path for the artist ID. Server keys cannot access private reviews.",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event recorded. The count reflects the newly appended review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or duplicate field, missing value or unsupported request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Use a signed-in person’s bearer token. A server API key cannot authorize a review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account lacks review authority for this artist, scope or action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reviews are temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fact for this version and artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version, changed event count, repeated action or ineligible state. Refresh the inbox.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 8,192 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Use application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "privyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Access token",
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "dispute",
+              "approve",
+              "withdraw"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Required for dispute, approve and withdraw. Trimmed, nonblank, no NUL."
+          }
+        },
+        "required": [
+          "versionId",
+          "eventCount",
+          "action"
+        ],
+        "if": {
+          "properties": {
+            "action": {
+              "enum": [
+                "dispute",
+                "approve",
+                "withdraw"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "note"
+          ]
+        }
+      },
+      "SavedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "versionId",
+          "eventCount"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "artistId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recordingId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "eventCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "track",
+              "album",
+              "artist",
+              "discovery",
+              "credit"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "live",
+              "disputed",
+              "withdrawn",
+              "blocked"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "automatic",
+              "needs_review",
+              "prior_hold",
+              "dispute",
+              "withdrawal",
+              "unavailable",
+              "evidence"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "exact_credit",
+              "validated_sample",
+              "uncalibrated"
+            ]
+          },
+          "confidenceFloorBps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Conservative audit floor in basis points where available. This is a property of the tested group. It cannot prove a particular claim."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "compact",
+              "credit"
+            ]
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "headline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artistName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compact": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "headline": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "headline",
+                  "text"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastReport": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Admins only. Latest dispute note if available. Absent from a claimant response."
+          }
+        },
+        "required": [
+          "id",
+          "artistId",
+          "versionId",
+          "recordingId",
+          "releaseId",
+          "eventCount",
+          "kind",
+          "state",
+          "reason",
+          "basis",
+          "confidenceFloorBps",
+          "format",
+          "validUntil",
+          "headline",
+          "text",
+          "sourceUrl",
+          "artistName",
+          "subjectTitle",
+          "sourceTitle",
+          "excerpt",
+          "attribution",
+          "compact"
+        ]
+      },
+      "Inbox": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "reviews": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "status",
+          "reviews",
+          "nextBefore"
+        ]
+      }
+    }
+  }
+}
