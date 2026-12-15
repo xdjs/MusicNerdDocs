@@ -897,8 +897,8 @@
     },
     "/api/artists": {
       "get": {
-        "summary": "List artists by name",
-        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.\n\nReplaces the deprecated `POST /api/searchArtists`: same search, same list.",
+        "summary": "Find artists by name or track",
+        "description": "Artists matching `name`, best match first. Each has an `id` for the other artist endpoints and a `url` to its musicnerd.net profile.\n\nReplaces the deprecated `POST /api/searchArtists`: same search, same list.\n\nA player can instead send exactly one of `appleTrack`, `spotifyTrack` or `deezerTrack` and an optional artist ID on the same service. Clear the name field and omit readOnly or set it to true. This catalog lookup never saves profiles, calls a provider or returns stories. It returns the selected Music Nerd artist ID and all primary artists in billing order. Use that ID for [Read stories](/api-reference/stories/read). A supplied artist must be linked. With no artist supplied, use the first billed artist of a verified recording. Never look up a track as an artist name.\n\nFor a known artist without a placement, match is artist and both recording and release IDs are null. An unverified identity returns 404. A conflicting identity or incomplete billing returns 409.",
         "operationId": "listArtists",
         "security": [
           {},
@@ -910,7 +910,7 @@
           {
             "name": "name",
             "in": "query",
-            "required": true,
+            "required": false,
             "description": "Artist name, 22-character Spotify ID, positive numeric Deezer ID, `spotify:artist:<id>`, or an HTTPS artist URL on open.spotify.com or deezer.com. Track, album and other URLs return 400.",
             "schema": {
               "type": "string",
@@ -923,12 +923,72 @@
             "name": "readOnly",
             "in": "query",
             "required": false,
-            "description": "Send `true` to save nothing: artists not yet in Music Nerd then come back with `id: null` and no `url`. Use it for search-as-you-type.",
+            "description": "Send `true` to save nothing. New artists then come back with `id: null` and no `url`. Keep this option on for track lookups and search as you type.",
             "schema": {
               "type": "boolean",
               "default": false
             },
-            "example": false
+            "example": true
+          },
+          {
+            "name": "appleTrack",
+            "in": "query",
+            "required": false,
+            "description": "Apple Music catalog song ID. Supply one provider ID without track or album text.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "deezerTrack",
+            "in": "query",
+            "required": false,
+            "description": "Deezer track ID. Supply one provider ID without track or album text.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "spotifyTrack",
+            "in": "query",
+            "required": false,
+            "description": "The 22 characters after spotify:track:. Supply one provider ID without track or album text.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{22}$"
+            }
+          },
+          {
+            "name": "appleArtist",
+            "in": "query",
+            "required": false,
+            "description": "Optional Apple Music catalog artist ID, only with appleTrack. Requires a trusted artist mapping.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "deezerArtist",
+            "in": "query",
+            "required": false,
+            "description": "Optional Deezer artist ID, only with deezerTrack. Requires a trusted artist mapping.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "spotifyArtist",
+            "in": "query",
+            "required": false,
+            "description": "Optional Spotify artist ID, only with spotifyTrack. Requires a trusted artist mapping.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{22}$"
+            }
           }
         ],
         "responses": {
@@ -937,32 +997,93 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "artists"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ok"
-                      ]
-                    },
-                    "artists": {
-                      "type": "array",
-                      "items": {
-                        "oneOf": [
-                          {
-                            "$ref": "#/components/schemas/ListedArtist"
-                          },
-                          {
-                            "$ref": "#/components/schemas/ExternalArtistResult"
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "artists"
+                      ],
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok"
+                          ]
+                        },
+                        "artists": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/ListedArtist"
+                              },
+                              {
+                                "$ref": "#/components/schemas/ExternalArtistResult"
+                              }
+                            ]
                           }
-                        ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "artistId",
+                        "artists",
+                        "recordingId",
+                        "releaseId",
+                        "match"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        },
+                        "artistId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "artists": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 32,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            }
+                          }
+                        },
+                        "recordingId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        },
+                        "releaseId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        },
+                        "match": {
+                          "enum": [
+                            "recording",
+                            "artist"
+                          ]
+                        }
                       }
                     }
-                  }
+                  ]
                 },
                 "example": {
                   "status": "ok",
@@ -1022,7 +1143,7 @@
             }
           },
           "503": {
-            "description": "Deezer or Spotify couldn't be reached.",
+            "description": "The search or catalog is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1031,6 +1152,20 @@
                 "example": {
                   "status": "error",
                   "error": "Artist search is unavailable"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No verified mapping. Do not guess from a name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "This artist ID has conflicting saved profiles. Please try searching by name."
                 }
               }
             }

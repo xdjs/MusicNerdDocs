@@ -1,7 +1,7 @@
 {
-  "navigationPages": 140,
+  "navigationPages": 142,
   "guidePages": 6,
-  "apiPages": 134,
+  "apiPages": 136,
   "specifications": [
     "accounts.json",
     "activity.json",
@@ -26,6 +26,7 @@
     "onboarding.json",
     "question-research.json",
     "research.json",
+    "story-reviews.json",
     "team.json",
     "users.json",
     "vault.json"
