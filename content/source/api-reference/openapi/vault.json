@@ -1351,7 +1351,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Decides whether an approved source may be read publicly and used in chat, independently of the artist's claim. Admins only. `inherit` keeps the claim-based default (public once the artist's claim is approved), `public` publishes it before a claim, and `private` excludes it from public Lore and chat. Excluding a source doesn't revoke file URLs already handed out or erase text already generated from it.\n\nThe decision applies only to the revision you read: send the source's `updatedAt` as `expectedUpdatedAt`, and the request fails with 409 if the source changed since or is no longer approved. A change is recorded in the artist's activity as `source_publication_<publication>` and queues a sync of the artist's text index. Sending the current value changes nothing. Artist ownership, onboarding and research are never touched.",
+        "description": "Sets whether an approved source can be read publicly and used in chat. Admins only. `inherit` follows the artist's claim, `public` publishes the source even before a claim, and `private` hides it without revoking file URLs already shared or erasing text already generated.",
         "parameters": [
           {
             "name": "id",
@@ -1391,7 +1391,7 @@
                   "expectedUpdatedAt": {
                     "type": ["string", "null"],
                     "maxLength": 64,
-                    "description": "The source's `updatedAt` exactly as you read it from the editor view (for example `2026-10-28 15:10:02.412345+00`) or from this endpoint's last response. Send it unchanged: rounding it to milliseconds makes it a different revision. `null` for a source that has never been updated."
+                    "description": "The source's `updatedAt`, exactly as returned (don't round it). `null` if it has never been updated."
                   }
                 }
               },
@@ -1433,7 +1433,7 @@
                     },
                     "updatedAt": {
                       "type": ["string", "null"],
-                      "description": "The source's revision after the decision, as Postgres text with microseconds. Send it unchanged as `expectedUpdatedAt` next time."
+                      "description": "The source's new revision. Send it as `expectedUpdatedAt` next time."
                     }
                   }
                 },
