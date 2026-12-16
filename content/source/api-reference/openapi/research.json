@@ -379,6 +379,299 @@
           }
         }
       }
+    },
+    "/api/artist/{id}/research/source-search": {
+      "post": {
+        "summary": "Search the web for sources",
+        "operationId": "requestEditorSourceSearch",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Queues a web search for new sources about an artist.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requestId"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "A new UUID for each search; reuse it to retry."
+                  }
+                }
+              },
+              "example": {
+                "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The search's progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSearch"
+                },
+                "example": {
+                  "status": "ok",
+                  "phase": "pending",
+                  "count": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, or the body is not `{ requestId }` with a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "requestId must be a UUID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is neither the artist's claimant nor an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not your artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such artist, or the `requestId` was used by someone else or for another artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Search not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another source search for this artist is queued or running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "A source search is already running for this artist"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The artist's last source search started under 30 minutes ago.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a new search can start.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Sources were searched recently. Try again in 12 minutes."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search could not be queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't start that"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read source-search progress",
+        "operationId": "getEditorSourceSearch",
+        "security": [
+          {
+            "privyBearer": []
+          }
+        ],
+        "description": "Reads the progress of a source search.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "requestId",
+            "in": "query",
+            "required": true,
+            "description": "The `requestId` sent when the search was requested.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The search's progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSearch"
+                },
+                "example": {
+                  "status": "ok",
+                  "phase": "done",
+                  "count": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID or `requestId` is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "requestId must be a UUID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is neither the artist's claimant nor an admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not your artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No search with this `requestId` by this user for this artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Search not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search could not be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't read that"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -411,6 +704,37 @@
           },
           "error": {
             "type": "string"
+          }
+        }
+      },
+      "SourceSearch": {
+        "type": "object",
+        "required": [
+          "status",
+          "phase",
+          "count"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed"
+            ],
+            "description": "The search's current phase."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sources added so far."
           }
         }
       }
