@@ -48,5 +48,6 @@ test('request examples replace path values, encode required query values, and re
  const health=specs['health.json'];
  expect(buildCurl({method:'GET',endpoint:'/api/health',spec,operation:{security:[]},baseUrl:'https://musicnerd-api-staging.vercel.app'})).toContain("--url 'https://musicnerd-api-staging.vercel.app/api/health'");
  const anonymous=buildCurl({method:'GET',endpoint:'/api/health',spec:health,operation:health.paths['/api/health'].get});expect(!anonymous.includes('--header')).toBeTruthy();
+ const optional=buildCurl({method:'GET',endpoint:'/api/artists',spec,operation:{security:[{},{token:[]}]}});expect(!optional.includes('--header')).toBeTruthy();
  const json=buildCurl({method:'POST',endpoint:'/api/artist',spec,operation:{security:[],requestBody:{content:{'application/json':{example:{name:"Artist's catalog"}}}}}});expect(json).toMatch(/Artist'"'"'s catalog/);
 });

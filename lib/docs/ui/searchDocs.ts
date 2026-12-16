@@ -1,4 +1,6 @@
-type SearchPage = { slug: string; title: string; searchText: string; api?: { path: string } };
+import { isSearchable } from "./isSearchable";
+
+type SearchPage = { slug: string; title: string; searchText: string; api?: { path: string }; deprecated?: boolean };
 
 const LIMIT = 30;
 
@@ -15,7 +17,7 @@ export function searchDocs<Page extends SearchPage>(pages: Page[], query: string
     return words.filter((word) => title.includes(word)).length * 10;
   };
   return pages
-    .filter((page) => words.every((word) => page.searchText.toLowerCase().includes(word)))
+    .filter((page) => isSearchable(page) && words.every((word) => page.searchText.toLowerCase().includes(word)))
     .sort((a, b) => score(b) - score(a))
     .slice(0, LIMIT);
 }

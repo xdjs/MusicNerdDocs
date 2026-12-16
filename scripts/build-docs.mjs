@@ -67,6 +67,7 @@ for (const tab of nav) for (const group of tab.groups) for (const slug of group.
     if(!operation && endpoint.endsWith('/')) { operation=specs[specName]?.paths?.[endpoint.slice(0,-1)]?.[method]; if(operation) gaps.push({slug,note:`Trailing-slash source pointer resolved to ${endpoint.slice(0,-1)}`}); }
     entry.api={method:parsed[2].toUpperCase(),path:operation && !specs[specName]?.paths?.[endpoint]?.[method]?endpoint.slice(0,-1):endpoint,spec:specName||null};
     if(!operation) {entry.gap='The source documentation names this endpoint, but its operation is missing from the supplied OpenAPI specification. Contact support for the current request and response contract.';gaps.push({slug,note:entry.gap});}
+    if(operation?.deprecated) entry.deprecated=true;
     entry.description=entry.description || operation?.summary || operation?.description?.split('\n')[0] || '';
   }
   entry.searchText=`${entry.title} ${entry.description} ${entry.category} ${entry.group} ${entry.api?.method || ''} ${entry.api?.path || ''} ${body.replace(/```[\s\S]*?```/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ')}`;
