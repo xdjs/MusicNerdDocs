@@ -14,7 +14,7 @@
     "/api/artist/{id}/latest": {
       "get": {
         "summary": "Read stored artist Latest",
-        "description": "Public read-only projection: up to 9 own Instagram posts, 6 published artist responses, 3 deduplicated releases and 12 InProcess moments. Excludes future items, reposts, unpublished/private interviews and current disconnected-provider snapshots. No provider fetch, model call, scraping or write occurs on this GET. Spotify, Deezer and InProcess are refreshed in bounded latest_refresh jobs from known connected identifiers. Catalog dates retain precision; incomplete periods are withheld until the period has ended. Successful refreshes atomically replace provider snapshots, including empty results and hidden/removed moments; failures retain the last successful snapshot and report failed coverage. Stale saved items remain readable and must not be described as exhaustive current coverage. Catalog coverage becomes stale after 24 hours; InProcess after 10 minutes. Missing snapshots appear only after an explicit or onboarding refresh. Published response dates mean saved/updated time, not an event date.\n\n### Instagram initial import and empty refreshes\nAn explicit Update Latest request uses the durable account checkpoint. When there\nis no Instagram Latest checkpoint, it imports at most nine own-account posts\nwithout a date cutoff; older posts retain their original publication dates.\nLater checks preserve the existing overlap and continuity anchors. Page reads\nnever start this work.\n\nA provider `no_items` response is ambiguous, not proof that an account is private\nor that it has no new posts. A date-filtered check can make one unfiltered,\nnine-result verification run (each run capped at $0.03). The verification intent\nis saved before starting, so a lost response cannot cause duplicate paid runs.\nA second ambiguous response stops with a diagnostic. Existing posts are retained.\nSuccessful collection saves the checkpoint and its normal 15-minute cooldown.\nJob diagnostics retain the original date boundary and run identifiers, the\nverification outcome, and whether older posts were recovered. A bounded sample\nis not represented as complete historical coverage.",
+        "description": "Returns an artist's saved Latest cards, newest first, and when each connected provider was last checked.",
         "security": [],
         "parameters": [
           {
@@ -71,7 +71,8 @@
                             "type": "string"
                           },
                           "date": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "As precise as the source gives it: a year, a month, a day or a time."
                           },
                           "imageCaption": {
                             "type": "string"
@@ -92,13 +93,15 @@
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "For an interview answer, the image of the Instagram post behind it when that post is also in `items`."
                           },
                           "sourceUrl": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The card's original page. For an interview answer, the page or post the question came from, or `null` when there isn't a public one."
                           },
                           "imageDimensions": {
                             "type": "object",
@@ -135,7 +138,8 @@
                             }
                           }
                         }
-                      }
+                      },
+                      "description": "Up to 9 of the artist's own Instagram posts, 6 published interview answers, 3 releases and 12 In Process moments. Reading never contacts a provider."
                     },
                     "unavailable": {
                       "type": "boolean",
@@ -161,25 +165,30 @@
                               "failed",
                               "missing",
                               "disconnected"
-                            ]
+                            ],
+                            "description": "`missing` means connected but not checked yet. `failed` keeps the last saved items."
                           },
                           "checkedAt": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The last successful check."
                           },
                           "lastAttemptAt": {
                             "type": [
                               "string",
                               "null"
-                            ]
+                            ],
+                            "description": "The last check, successful or not."
                           },
                           "stale": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "No successful check in the last 24 hours, or 10 minutes for In Process."
                           }
                         }
-                      }
+                      },
+                      "description": "One entry per provider. Connected providers are checked in the background: first when an artist has no saved check, then every 7 days, or after 1 day if the last check failed. To check one artist now, [request an update](/api-reference/artists/latest-refresh)."
                     }
                   }
                 }
