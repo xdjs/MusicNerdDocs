@@ -389,7 +389,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a web search for new sources about the artist. They're added as pending, for review. Approved claimant or admin only.",
+        "description": "Queues a web search for new sources about an artist.",
         "parameters": [
           {
             "name": "id",
@@ -417,7 +417,7 @@
                   "requestId": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "A new UUID per search, reused only to retry the same search."
+                    "description": "A new UUID for each search; reuse it to retry."
                   }
                 }
               },
@@ -429,7 +429,7 @@
         },
         "responses": {
           "200": {
-            "description": "The search for this request: newly queued, or the one this `requestId` already started.",
+            "description": "The search's progress.",
             "content": {
               "application/json": {
                 "schema": {
@@ -437,8 +437,6 @@
                 },
                 "example": {
                   "status": "ok",
-                  "jobId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-                  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
                   "phase": "pending",
                   "count": 0
                 }
@@ -488,7 +486,7 @@
             }
           },
           "404": {
-            "description": "No artist with this ID (`Artist not found`), or this `requestId` belongs to another user or another artist (`Search not found`).",
+            "description": "No such artist, or the `requestId` was used by someone else or for another artist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -561,7 +559,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Reads how far a search has got and how many sources it has added. Approved claimant or admin only.",
+        "description": "Reads the progress of a source search.",
         "parameters": [
           {
             "name": "id",
@@ -588,7 +586,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The search's phase and how many sources it has added.",
+            "description": "The search's progress.",
             "content": {
               "application/json": {
                 "schema": {
@@ -596,8 +594,6 @@
                 },
                 "example": {
                   "status": "ok",
-                  "jobId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-                  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
                   "phase": "done",
                   "count": 3
                 }
@@ -715,8 +711,6 @@
         "type": "object",
         "required": [
           "status",
-          "jobId",
-          "requestId",
           "phase",
           "count"
         ],
@@ -727,16 +721,6 @@
               "ok"
             ]
           },
-          "jobId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The research job's ID."
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The `requestId` you sent."
-          },
           "phase": {
             "type": "string",
             "enum": [
@@ -745,7 +729,7 @@
               "done",
               "failed"
             ],
-            "description": "Where the search is. `failed` means it won't be retried."
+            "description": "The search's current phase."
           },
           "count": {
             "type": "integer",
