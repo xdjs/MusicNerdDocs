@@ -29,7 +29,8 @@ Document only what the code will actually do. When behaviour changes, update the
 
 1. Add the operation to its domain's OpenAPI file. Give it `security`: `[]` for public, or a scheme from `components.securitySchemes`. Endpoints are **public unless they return private data or change something**.
 2. Add a frontmatter-only page under `content/source/api-reference/<group>/` and list it in `docs.json`.
-3. `pnpm docs:build`, then commit the source and the regenerated JSON together. A test fails on drift.
+3. Link related endpoints both ways in their descriptions, by page path rather than a bare `METHOD /path`: a write links the read that shows its result, and that read links back (`[Read stories](/api-reference/stories/read)`) (Sweetman, 2026-12-08).
+4. `pnpm docs:build`, then commit the source and the regenerated JSON together. A test fails on drift.
 
 MDX allows only `Card`, `CardGroup`, `CodeGroup`, `Info`, `Note`, `Tip` and `Warning`; imports and expressions are rejected at build.
 

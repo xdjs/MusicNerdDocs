@@ -389,7 +389,7 @@
             "privyBearer": []
           }
         ],
-        "description": "The editor's \"Search web for sources\" button. Queues one `source_search` research job for the artist, run as the caller under the artist's current claim, and returns its state. It never runs the search in the request: move it with `POST /api/research/advance` scoped to the artist and `source_search`, then read progress with `GET` on this path. It does not schedule social research or a Lore rebuild. Found sources are added as pending sources for review.\n\nSend a new random `requestId` (a UUID) per click and reuse it to retry after a lost response: the same caller, artist and `requestId` return the same job instead of queueing another. A new request is refused with 409 while another source search for the artist is live, and with 429 for 30 minutes after the artist's last source search started (`Retry-After` gives the seconds). Requires the approved claimant or an admin.",
+        "description": "Queues a web search for new sources about the artist. They're added as pending, for review. Approved claimant or admin only.",
         "parameters": [
           {
             "name": "id",
@@ -433,47 +433,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "jobId",
-                    "requestId",
-                    "phase",
-                    "count"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ok"
-                      ]
-                    },
-                    "jobId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "The `source_search` research job."
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "The caller's request key, echoed."
-                    },
-                    "phase": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "running",
-                        "done",
-                        "failed"
-                      ],
-                      "description": "`pending` until a scheduler tick claims it, `running` while it searches, `done` when finished, `failed` once its retries are spent."
-                    },
-                    "count": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "description": "Sources this search has added so far. They arrive as pending sources for review."
-                    }
-                  }
+                  "$ref": "#/components/schemas/SourceSearch"
                 },
                 "example": {
                   "status": "ok",
@@ -601,7 +561,7 @@
             "privyBearer": []
           }
         ],
-        "description": "The state of a search this caller requested for this artist. Reading never queues work or calls a provider. Poll it while the editor moves the job with `POST /api/research/advance`; when `phase` is `done`, re-read the artist's sources to show what was found. Requires the approved claimant or an admin.",
+        "description": "Reads how far a search has got and how many sources it has added. Approved claimant or admin only.",
         "parameters": [
           {
             "name": "id",
@@ -632,47 +592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "jobId",
-                    "requestId",
-                    "phase",
-                    "count"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ok"
-                      ]
-                    },
-                    "jobId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "The `source_search` research job."
-                    },
-                    "requestId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "The caller's request key, echoed."
-                    },
-                    "phase": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "running",
-                        "done",
-                        "failed"
-                      ],
-                      "description": "`pending` until a scheduler tick claims it, `running` while it searches, `done` when finished, `failed` once its retries are spent."
-                    },
-                    "count": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "description": "Sources this search has added so far. They arrive as pending sources for review."
-                    }
-                  }
+                  "$ref": "#/components/schemas/SourceSearch"
                 },
                 "example": {
                   "status": "ok",
@@ -788,6 +708,49 @@
           },
           "error": {
             "type": "string"
+          }
+        }
+      },
+      "SourceSearch": {
+        "type": "object",
+        "required": [
+          "status",
+          "jobId",
+          "requestId",
+          "phase",
+          "count"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The research job's ID."
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `requestId` you sent."
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed"
+            ],
+            "description": "Where the search is. `failed` means it won't be retried."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sources added so far."
           }
         }
       }

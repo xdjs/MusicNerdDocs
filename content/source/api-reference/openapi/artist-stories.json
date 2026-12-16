@@ -1,0 +1,458 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Artist stories",
+    "version": "0.1.0",
+    "description": "Short stories about an artist, or one of their albums or tracks."
+  },
+  "servers": [
+    {
+      "url": "https://musicnerd-api.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/artist/{id}/stories": {
+      "get": {
+        "summary": "Read an artist's stories",
+        "operationId": "getArtistStories",
+        "security": [],
+        "description": "Returns stories for an artist, album or track, newest first. To add stories, see [Generate stories](/api-reference/stories/generate).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "required": false,
+            "description": "A track title. Returns that track's stories when it has some.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The track's title, as the app shows it. Matched without regard to case or surrounding spaces. A blank title counts as not sent."
+            },
+            "example": "Bilongo"
+          },
+          {
+            "name": "album",
+            "in": "query",
+            "required": false,
+            "description": "An album title. Returns that album's stories when the track has none (or no track was given).",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The album's title, as the app shows it. Matched without regard to case or surrounding spaces. A blank title counts as not sent."
+            },
+            "example": "Puerta del Sur"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every story, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artistId",
+                    "generating",
+                    "stories"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "artistId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "generating": {
+                      "type": "boolean",
+                      "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
+                    },
+                    "stories": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Story"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                  "generating": false,
+                  "stories": [
+                    {
+                      "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                      "kind": "artist",
+                      "headline": "A salsa band that started in a Richmond college town",
+                      "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                      "source": {
+                        "url": "https://www.npr.org/example-bio-ritmo",
+                        "title": "NPR"
+                      },
+                      "imageUrl": "https://example.supabase.co/storage/v1/object/public/vault/stories/example.webp",
+                      "cta": null
+                    },
+                    {
+                      "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                      "kind": "discovery",
+                      "headline": "Play this next: Orquesta Akokán",
+                      "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                      "source": {
+                        "url": "https://example.com/akokan",
+                        "title": "Example"
+                      },
+                      "imageUrl": null,
+                      "cta": {
+                        "label": "Play Orquesta Akokán",
+                        "url": "https://open.spotify.com/artist/example"
+                      }
+                    },
+                    {
+                      "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
+                      "kind": "support",
+                      "headline": "Support Bio Ritmo",
+                      "text": "Buy the records on Bandcamp.",
+                      "source": null,
+                      "imageUrl": null,
+                      "cta": {
+                        "label": "Buy on Bandcamp",
+                        "url": "https://bioritmo.bandcamp.com"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, or `track` or `album` is longer than 200 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "title": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be at most 200 characters"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Generate an artist's stories",
+        "operationId": "generateArtistStories",
+        "security": [
+          {
+            "privyBearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Creates a job that writes new stories for an artist, album or track; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued, or already running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "jobId",
+                    "alreadyRunning"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "alreadyRunning": {
+                      "type": "boolean",
+                      "description": "`true` when an existing job was returned instead of a new one."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5",
+                  "alreadyRunning": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, or the body is not JSON, has another field, or `track` or `album` is not a string of at most 200 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "body": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be strings of at most 200 characters"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job could not be queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't start that"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "description": "Optional. No body, or neither field, makes the artist's stories.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "track": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Make stories about this track. `album` is passed along as context. A blank title counts as not sent."
+                  },
+                  "album": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Make stories about this album, or with `track`, the album the track is on. A blank title counts as not sent."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "track": "Bilongo",
+                "album": "Puerta del Sur"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "privyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Access token",
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "A long-lived API key (`nerd_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/access) or with [Create an API key](/api-reference/api-keys/create)."
+      }
+    },
+    "schemas": {
+      "Story": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "headline",
+          "text",
+          "source",
+          "imageUrl",
+          "cta"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "artist",
+              "album",
+              "track",
+              "discovery",
+              "support"
+            ],
+            "description": "`artist`, `album` or `track`: a story about the artist, album or track. `discovery`: another artist to play next, with a named connection; the headline names them. `support`: how to support the artist; last among the stories added by the same generation."
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "One or two sentences."
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "url",
+              "title"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "description": "The page that backs the story, also the photo's credit. Always present for `artist` and `discovery`; `null` for `support`."
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "A copy stored by Music Nerd, safe to show directly."
+          },
+          "cta": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "description": "One button: on a `discovery` story it plays the recommended artist, on a `support` story it's the support link. `null` otherwise."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

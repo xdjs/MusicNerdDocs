@@ -104,6 +104,7 @@
           "api-reference/lookups/find-artist-by-ig",
           "api-reference/lookups/find-twitter-handle",
           "api-reference/lookups/search-artists",
+          "api-reference/lookups/list-artists",
           "api-reference/lookups/track-links",
           "api-reference/lookups/leaderboard",
           "api-reference/lookups/artist-image"
@@ -127,6 +128,14 @@
           "api-reference/oauth/post-consent",
           "api-reference/oauth/list-connections",
           "api-reference/oauth/delete-connection"
+        ]
+      },
+      {
+        "group": "API keys",
+        "pages": [
+          "api-reference/api-keys/create",
+          "api-reference/api-keys/list",
+          "api-reference/api-keys/revoke"
         ]
       },
       {
@@ -232,6 +241,13 @@
         ]
       },
       {
+        "group": "Artist stories",
+        "pages": [
+          "api-reference/stories/read",
+          "api-reference/stories/generate"
+        ]
+      },
+      {
         "group": "Artist images",
         "pages": [
           "api-reference/artist-images/photo-choice",
@@ -245,6 +261,7 @@
         "pages": [
           "api-reference/vault/add-source",
           "api-reference/vault/update-source",
+          "api-reference/vault/set-source-publication",
           "api-reference/vault/remove-source",
           "api-reference/vault/remove-sources",
           "api-reference/vault/sign-upload",
