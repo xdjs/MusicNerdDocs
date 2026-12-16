@@ -1351,7 +1351,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Sets whether an approved source can be read publicly and used in chat. Admins only. `inherit` follows the artist's claim, `public` publishes the source even before a claim, and `private` hides it without revoking file URLs already shared or erasing text already generated.",
+        "description": "Sets whether an approved source can be read publicly and used in chat. Admins only.",
         "parameters": [
           {
             "name": "id",
