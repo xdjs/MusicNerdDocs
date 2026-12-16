@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Read saved stories for an artist. By default, `stories` is an array from the first saved level with results. The order is track, album, then artist.\n\nFor all three lists in one request, add `groupBy=scope`. Start with `stories.track`, fill gaps from `stories.album`, then use `stories.artist`. A general artist fact saved while researching a song belongs in the artist list. Related artists and collaborators follow the artist facts with `kind: discovery`. Each list can be empty. The grouped response omits support buttons and repeated stories.\n\nSend an album title to include its stories. Grouping excludes a song saved with a different album title. Titles alone cannot distinguish editions with identical names.\n\nBoth formats skip stories whose linked sources are private or no longer eligible. While `generating` is true, keep any available stories on screen and check again. Reading starts no research. Use [Generate stories](/api-reference/stories/generate) separately.",
+        "description": "Read saved stories for an artist. By default, `stories` is an array from the first saved level with results. The order is track, album, then artist.\n\nFor all three lists in one request, add `groupBy=scope`. Start with `stories.track`, fill gaps from `stories.album`, then use `stories.artist`. A general artist fact saved while researching a song belongs in the artist list. Related artists and collaborators follow the artist facts with `kind: discovery`. Each list can be empty. The grouped response omits support buttons and repeated stories.\n\nSend an album title to include its stories. Grouping excludes a song saved with a different album title. Titles alone cannot distinguish editions with identical names.\n\nThe `generating` flag is artist-wide. Keep available stories on screen and repeat the same GET while it is true. If all three lists are empty when it turns false, stop polling. An empty result alone is not a reason to start generation. Reading starts no research. Use [Generate stories](/api-reference/stories/generate) separately.\n\nA story can cite an approved public upload such as a PDF. In both formats, private or rejected sources cannot support a public story. A metadata edit alone preserves the story. A recorded change to the source text requires fresh verification.",
         "parameters": [
           {
             "name": "id",
@@ -89,7 +89,7 @@
                     },
                     "generating": {
                       "type": "boolean",
-                      "description": "A generation job is pending or running. Apps show a spinning arc on the story button."
+                      "description": "Whether a Stories job is pending or running for this artist. It may concern another title. A false value does not indicate whether a particular job succeeded."
                     },
                     "stories": {
                       "description": "A list by default. The grouped form always includes every key.",
@@ -427,12 +427,11 @@
           },
           "headline": {
             "type": "string",
-            "maxLength": 120
+            "description": "Saved headline. Older stories can be longer than 120 characters. Allow wrapping."
           },
           "text": {
             "type": "string",
-            "maxLength": 400,
-            "description": "One or two sentences."
+            "description": "Saved story text. Older stories can be longer than 400 characters. Allow wrapping or expansion."
           },
           "source": {
             "type": [
