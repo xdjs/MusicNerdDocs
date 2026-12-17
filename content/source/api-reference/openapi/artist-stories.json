@@ -220,7 +220,7 @@
             "apiKey": []
           }
         ],
-        "description": "Creates a job that writes new stories for an artist, album or track; earlier stories are kept. A second request while a job runs returns that job. Poll [Read stories](/api-reference/stories/read) and watch `generating`.",
+        "description": "Queue research for an artist, album or track. The job keeps earlier stories. If a job is already running for the artist, the API returns that job.\n\nFor an artist request, the writer uses one passage per story. It can draw from public web pages and approved public artist documents, including later pages of a PDF. The checker sees the same passage and must find support for the headline and the full story. A related artist needs a documented connection.\n\nA 202 response confirms the job, not a story count. A job can finish without adding a story if the evidence is weak, a source has already been used or there is no suitable photo. Poll [Read stories](/api-reference/stories/read) while `generating` is true. Keep any available stories visible.",
         "parameters": [
           {
             "name": "id",
