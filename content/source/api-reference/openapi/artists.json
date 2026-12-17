@@ -573,6 +573,132 @@
           }
         }
       }
+    },
+    "/api/artists/directory": {
+      "get": {
+        "summary": "List every artist",
+        "description": "Returns the ID of every artist in Music Nerd, one page at a time, so a site can list them all.",
+        "operationId": "listDirectory",
+        "security": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Artists per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000,
+              "default": 1000
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Artists to skip.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page, in `id` order. Empty past the last artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "total",
+                    "artists"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "Artists in Music Nerd."
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "updatedAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "total": 43383,
+                  "artists": [
+                    {
+                      "id": "6cb3d81a-0000-4000-8000-000000000000",
+                      "updatedAt": "2026-10-01T12:00:00.123Z"
+                    },
+                    {
+                      "id": "6cb3d81b-0000-4000-8000-000000000000",
+                      "updatedAt": "2026-11-20T08:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`limit` or `offset` is out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "limit must be from 1 to 20000"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The list could not be read. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artists are temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
