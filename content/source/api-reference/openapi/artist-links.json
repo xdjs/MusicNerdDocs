@@ -652,7 +652,8 @@
                         "type": "object",
                         "required": [
                           "siteName",
-                          "regex"
+                          "regex",
+                          "example"
                         ],
                         "properties": {
                           "siteName": {
@@ -661,6 +662,10 @@
                           "regex": {
                             "type": "string",
                             "description": "A JavaScript regular expression source."
+                          },
+                          "example": {
+                            "type": "string",
+                            "description": "What an artist's URL on this platform looks like."
                           }
                         }
                       }
@@ -672,11 +677,13 @@
                   "regexes": [
                     {
                       "siteName": "instagram",
-                      "regex": "^https?://(www\\.)?instagram\\.com/([^/?#]+)"
+                      "regex": "^https?://(www\\.)?instagram\\.com/([^/?#]+)",
+                      "example": "https://www.instagram.com/ARTIST_NAME"
                     },
                     {
                       "siteName": "soundcloud",
-                      "regex": "^https://(www\\.)?soundcloud\\.com/([^/]+)(?:/.*)?$"
+                      "regex": "^https://(www\\.)?soundcloud\\.com/([^/]+)(?:/.*)?$",
+                      "example": "https://soundcloud.com/ARTIST_NAME"
                     }
                   ]
                 }
