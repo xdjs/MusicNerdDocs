@@ -389,7 +389,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a web search for new sources about an artist.",
+        "description": "Queues a web search for new sources about an artist. Confirmed articles can be copied and indexed in the background with relevant photos and their original links. A name match alone cannot confirm the artist. A blocked or incomplete page remains unavailable. Saving an article does not publish it.",
         "parameters": [
           {
             "name": "id",
