@@ -699,6 +699,179 @@
           }
         }
       }
+    },
+    "/api/platforms/{platform}/artists/{platformId}": {
+      "get": {
+        "summary": "Get an artist from Spotify or Deezer",
+        "description": "Returns an artist as Spotify or Deezer has them, to check before [adding them](/api-reference/artists/add-artist).",
+        "operationId": "getPlatformArtist",
+        "security": [],
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "spotify",
+                "deezer"
+              ]
+            },
+            "example": "deezer"
+          },
+          {
+            "name": "platformId",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID on that platform.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "11600"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artist"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artist": {
+                      "type": "object",
+                      "required": [
+                        "platform",
+                        "platformId",
+                        "name",
+                        "imageUrl",
+                        "followerCount",
+                        "albumCount",
+                        "genres",
+                        "profileUrl",
+                        "topTrackName"
+                      ],
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "spotify",
+                            "deezer"
+                          ]
+                        },
+                        "platformId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "imageUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "followerCount": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "albumCount": {
+                          "type": "integer"
+                        },
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Empty for Deezer."
+                        },
+                        "profileUrl": {
+                          "type": "string"
+                        },
+                        "topTrackName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artist": {
+                    "platform": "deezer",
+                    "platformId": "11600",
+                    "name": "Example Artist",
+                    "imageUrl": "https://cdn-images.dzcdn.net/images/artist/0000000000000000deadbeef/1000x1000-000000-80-0-0.jpg",
+                    "followerCount": 1200,
+                    "albumCount": 4,
+                    "genres": [],
+                    "profileUrl": "https://www.deezer.com/artist/11600",
+                    "topTrackName": "Lighthouse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`platform` is not supported, or `platformId` is not one of its IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Invalid Deezer artist ID"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The platform has no such artist, or could not return them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found on Deezer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The platform is unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Spotify is temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

@@ -208,6 +208,7 @@
         "group": "Artists",
         "pages": [
           "api-reference/artists/get-artist",
+          "api-reference/artists/platform-artist",
           "api-reference/artists/add-artist",
           "api-reference/artists/directory"
         ]
