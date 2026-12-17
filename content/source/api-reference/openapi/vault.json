@@ -825,7 +825,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Deletes several of the artist's sources at once and starts a Lore refresh. Nothing is deleted unless every ID belongs to the artist. Returns how many were deleted.",
+        "description": "Deletes several of the artist's sources and their uploaded files, then starts a Lore refresh. Nothing is deleted unless every ID belongs to the artist.",
         "parameters": [
           {
             "name": "id",
@@ -1213,7 +1213,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Deletes one of the artist's sources and starts a Lore refresh.",
+        "description": "Deletes one of the artist's sources and its uploaded file, then starts a Lore refresh.",
         "parameters": [
           {
             "name": "id",
