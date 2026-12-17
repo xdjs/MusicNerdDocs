@@ -194,7 +194,8 @@
               "api-reference/artist-bio/knowledge-doc",
               "api-reference/artist-bio/knowledge-doc-correction",
               "api-reference/artist-bio/knowledge-doc-undo-correction",
-              "api-reference/artist-bio/knowledge-doc-export"
+              "api-reference/artist-bio/knowledge-doc-export",
+              "api-reference/artist-bio/llms-text"
             ]
           },
           {
@@ -210,8 +211,10 @@
           {
             "group": "Artists",
             "pages": [
+              "api-reference/artists/get-artist",
               "api-reference/artists/platform-artist",
-              "api-reference/artists/add-artist"
+              "api-reference/artists/add-artist",
+              "api-reference/artists/directory"
             ]
           },
           {

@@ -15,6 +15,61 @@
     }
   ],
   "paths": {
+    "/api/artist/{id}/llms.txt": {
+      "get": {
+        "summary": "Read an artist's public Lore document",
+        "description": "Returns a claimed artist's Lore as one Markdown file with its numbered sources, for AI tools and search engines.",
+        "operationId": "getArtistLlmsText",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "6cb3d81a-0000-4000-8000-000000000000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "# Example Artist\n\n> Compiled by Music Nerd from 1 source, last updated 2026-10-01.\n> Bracketed numbers in the text refer to the numbered sources at the end.\n\nExample Artist writes songs about lighthouses [1].\n\n## Sources\n\n1. An interview with Example Artist (2026-04-12) — https://example.com/interview"
+              }
+            }
+          },
+          "404": {
+            "description": "`id` is not a UUID, the artist is unclaimed or unknown, or they have no public document.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Not found"
+              }
+            }
+          },
+          "503": {
+            "description": "The document could not be read. Try again.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Temporarily unavailable"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/artistBio/{id}": {
       "get": {
         "summary": "Read the About",
