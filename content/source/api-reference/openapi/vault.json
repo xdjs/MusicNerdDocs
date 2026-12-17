@@ -825,7 +825,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Deletes several of the artist's sources and their uploaded files, then starts a Lore refresh. Nothing is deleted unless every ID belongs to the artist.",
+        "description": "Deletes several of the artist's sources and their uploaded files, then starts a Lore refresh.",
         "parameters": [
           {
             "name": "id",
