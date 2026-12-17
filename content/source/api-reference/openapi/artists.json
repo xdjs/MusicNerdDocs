@@ -3,7 +3,7 @@
   "info": {
     "title": "Music Nerd API: artists",
     "version": "1.0.0",
-    "description": "Adding artists to the Music Nerd directory."
+    "description": "Reading artists, and adding them to the Music Nerd directory."
   },
   "servers": [
     {
@@ -16,6 +16,339 @@
     }
   ],
   "paths": {
+    "/api/artist/{id}": {
+      "get": {
+        "summary": "Get an artist",
+        "description": "Returns everything an artist's public page shows, except their [Latest](/api-reference/artists/latest).",
+        "operationId": "getArtist",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "6cb3d81a-0000-4000-8000-000000000000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artist",
+                    "claimStatus",
+                    "about",
+                    "imageUrl",
+                    "links",
+                    "sources",
+                    "hiddenLinkSourceIds",
+                    "linkRevision"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artist": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name",
+                        "bio",
+                        "spotify",
+                        "deezer",
+                        "customImage",
+                        "headerImagePosition",
+                        "linkOrder",
+                        "createdAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "bio": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The public About, or `null` when there is none to show."
+                        },
+                        "spotify": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Spotify artist ID."
+                        },
+                        "deezer": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Deezer artist ID."
+                        },
+                        "customImage": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The photo the artist uploaded."
+                        },
+                        "headerImagePosition": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "How far down `imageUrl` is cropped, as a percentage.",
+                          "properties": {
+                            "imageUrl": {
+                              "type": "string"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "linkOrder": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "The order the artist chose for their links, by `siteName`.",
+                          "properties": {
+                            "links": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "support": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "createdAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "claimStatus": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "approved",
+                        "pending",
+                        null
+                      ],
+                      "description": "`null` when nobody has claimed the artist."
+                    },
+                    "about": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Where `artist.bio` came from, when Music Nerd wrote it for an unclaimed artist.",
+                      "required": [
+                        "bio",
+                        "kind",
+                        "sources"
+                      ],
+                      "properties": {
+                        "bio": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "official",
+                            "researched"
+                          ]
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The artist's upload, otherwise their Spotify photo, then their Deezer photo."
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicLink"
+                      },
+                      "description": "The artist's saved platform links."
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicSource"
+                      },
+                      "description": "Newest first. For an unclaimed artist, a website or music profile that is only known as a link has no title or excerpt."
+                    },
+                    "hiddenLinkSourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "description": "Sources that must not be shown as links."
+                    },
+                    "linkRevision": {
+                      "type": "string",
+                      "description": "Changes when the artist's public links do. Compare it with [directory discovery](/api-reference/artist-bio/directory-discovery)."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artist": {
+                    "id": "6cb3d81a-0000-4000-8000-000000000000",
+                    "name": "Example Artist",
+                    "bio": "Example Artist writes songs about lighthouses.",
+                    "spotify": "4Z8W4fKeB5YxbusRsdQVPb",
+                    "deezer": "11600",
+                    "customImage": null,
+                    "headerImagePosition": null,
+                    "linkOrder": null,
+                    "createdAt": "2026-05-01 12:00:00.123+00"
+                  },
+                  "claimStatus": "approved",
+                  "about": null,
+                  "imageUrl": "https://i.scdn.co/image/ab6761610000e5eb0000000000000000",
+                  "links": [
+                    {
+                      "siteName": "instagram",
+                      "artistUrl": "https://www.instagram.com/exampleartist",
+                      "cardPlatformName": "Instagram",
+                      "siteImage": "/siteIcons/instagram_icon.svg",
+                      "isMonetized": false,
+                      "platformTypeList": [
+                        "social"
+                      ]
+                    }
+                  ],
+                  "sources": [
+                    {
+                      "id": "0b7e0c52-0000-4000-8000-000000000000",
+                      "artistId": "6cb3d81a-0000-4000-8000-000000000000",
+                      "url": "https://example.com/interview",
+                      "title": "An interview with Example Artist",
+                      "snippet": "On writing by the sea.",
+                      "type": "interview",
+                      "status": "approved",
+                      "publication": "inherit",
+                      "origin": "submission",
+                      "activityId": null,
+                      "fileName": null,
+                      "fileSize": null,
+                      "filePath": null,
+                      "contentType": null,
+                      "extractedText": null,
+                      "ogImage": null,
+                      "podcastEpisodeKey": null,
+                      "podcastShowTitle": null,
+                      "podcastEpisodeTitle": null,
+                      "publishedAt": "2026-04-12",
+                      "createdAt": "2026-05-02 09:00:00",
+                      "updatedAt": "2026-05-02 09:00:00"
+                    }
+                  ],
+                  "hiddenLinkSourceIds": [],
+                  "linkRevision": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`id` is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Invalid artist ID"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The artist could not be read. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist is temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/artist": {
       "post": {
         "summary": "Add an artist",
@@ -240,6 +573,305 @@
           }
         }
       }
+    },
+    "/api/artists/directory": {
+      "get": {
+        "summary": "List every artist",
+        "description": "Returns the ID of every artist in Music Nerd, one page at a time, so a site can list them all.",
+        "operationId": "listDirectory",
+        "security": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Artists per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000,
+              "default": 1000
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Artists to skip.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page, in `id` order. Empty past the last artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "total",
+                    "artists"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "Artists in Music Nerd."
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "updatedAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "total": 43383,
+                  "artists": [
+                    {
+                      "id": "6cb3d81a-0000-4000-8000-000000000000",
+                      "updatedAt": "2026-10-01T12:00:00.123Z"
+                    },
+                    {
+                      "id": "6cb3d81b-0000-4000-8000-000000000000",
+                      "updatedAt": "2026-11-20T08:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`limit` or `offset` is out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "limit must be from 1 to 20000"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The list could not be read. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artists are temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platforms/{platform}/artists/{platformId}": {
+      "get": {
+        "summary": "Get an artist from Spotify or Deezer",
+        "description": "Returns an artist as Spotify or Deezer has them, to check before [adding them](/api-reference/artists/add-artist).",
+        "operationId": "getPlatformArtist",
+        "security": [],
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "spotify",
+                "deezer"
+              ]
+            },
+            "example": "deezer"
+          },
+          {
+            "name": "platformId",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID on that platform.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "11600"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The artist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artist"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artist": {
+                      "type": "object",
+                      "required": [
+                        "platform",
+                        "platformId",
+                        "name",
+                        "imageUrl",
+                        "followerCount",
+                        "albumCount",
+                        "genres",
+                        "profileUrl",
+                        "topTrackName"
+                      ],
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "spotify",
+                            "deezer"
+                          ]
+                        },
+                        "platformId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "imageUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "followerCount": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "albumCount": {
+                          "type": "integer"
+                        },
+                        "genres": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Empty for Deezer."
+                        },
+                        "profileUrl": {
+                          "type": "string"
+                        },
+                        "topTrackName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artist": {
+                    "platform": "deezer",
+                    "platformId": "11600",
+                    "name": "Example Artist",
+                    "imageUrl": "https://cdn-images.dzcdn.net/images/artist/0000000000000000deadbeef/1000x1000-000000-80-0-0.jpg",
+                    "followerCount": 1200,
+                    "albumCount": 4,
+                    "genres": [],
+                    "profileUrl": "https://www.deezer.com/artist/11600",
+                    "topTrackName": "Lighthouse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`platform` is not supported, or `platformId` is not one of its IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Invalid Deezer artist ID"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The platform has no such artist, or could not return them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found on Deezer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The platform is unavailable. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Spotify is temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -307,6 +939,194 @@
           "imageUrl": {
             "type": "string",
             "description": "Their profile image, when one was uploaded."
+          }
+        }
+      },
+      "PublicSource": {
+        "type": "object",
+        "description": "An approved, public source in the artist's vault.",
+        "required": [
+          "id",
+          "url",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "artistId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snippet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the source is, such as `article`, `interview`, `website` or `music`."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved"
+            ]
+          },
+          "publication": {
+            "type": "string",
+            "enum": [
+              "inherit",
+              "public"
+            ],
+            "description": "`public` was published by an admin; `inherit` follows the artist's claim."
+          },
+          "origin": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fileSize": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Bytes."
+          },
+          "filePath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extractedText": {
+            "type": "null",
+            "description": "Always `null`: the saved text is never public."
+          },
+          "ogImage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "podcastEpisodeKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "podcastShowTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "podcastEpisodeTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PublicLink": {
+        "type": "object",
+        "required": [
+          "siteName",
+          "artistUrl",
+          "cardPlatformName",
+          "siteImage",
+          "isMonetized",
+          "platformTypeList"
+        ],
+        "properties": {
+          "siteName": {
+            "type": "string",
+            "description": "The platform, as in [List platform URL patterns](/api-reference/artist-links/platform-regexes)."
+          },
+          "artistUrl": {
+            "type": "string"
+          },
+          "cardPlatformName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The platform's display name."
+          },
+          "siteImage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The platform's icon."
+          },
+          "isMonetized": {
+            "type": "boolean",
+            "description": "The link pays the artist."
+          },
+          "platformTypeList": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "social",
+                "web3",
+                "listen"
+              ]
+            }
           }
         }
       }
