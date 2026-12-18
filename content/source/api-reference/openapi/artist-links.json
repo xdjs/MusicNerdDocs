@@ -521,7 +521,7 @@
         "summary": "Check a profile link is live",
         "operationId": "postValidateLink",
         "security": [],
-        "description": "Fetches a YouTube, SoundCloud, Bandcamp, Audius, Last.fm, OpenSea, Zora, Catalog, Supercollector or Mintsongs profile URL and says whether the page exists. A missing page, or a network failure, gives `valid: false` with a `reason`. No credentials.",
+        "description": "Checks that a YouTube, SoundCloud, Bandcamp, Audius, Last.fm, OpenSea, Zora, Catalog, Supercollector, Mintsongs or X/Twitter profile page exists.",
         "requestBody": {
           "required": true,
           "content": {
