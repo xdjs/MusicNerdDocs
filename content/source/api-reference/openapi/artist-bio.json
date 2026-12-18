@@ -2083,7 +2083,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. Each operation says who may call it: any signed-in user, or the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       }
     },
     "schemas": {

@@ -32,6 +32,8 @@ Document only what the code will actually do. When behaviour changes, update the
 3. Link related endpoints both ways in their descriptions, by page path rather than a bare `METHOD /path`: a write links the read that shows its result, and that read links back (`[Read stories](/api-reference/stories/read)`) (Sweetman, 2026-12-08).
 4. `pnpm docs:build`, then commit the source and the regenerated JSON together. A test fails on drift.
 
+**Authorization text is standard.** Copy the `privyBearer` description and the 401 text from another endpoint unchanged, and say who may call an endpoint in its own description. `tests/auth-text.test.ts` fails on anything else (Sweetman, 2026-12-18).
+
 MDX allows only `Card`, `CardGroup`, `CodeGroup`, `Info`, `Note`, `Tip` and `Warning`; imports and expressions are rejected at build.
 
 ## Commands

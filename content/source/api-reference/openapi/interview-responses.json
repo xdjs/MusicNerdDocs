@@ -16,7 +16,7 @@
       "get": {
         "operationId": "listInterviewResponses",
         "summary": "List saved interview responses",
-        "description": "Reads answered questions only. No collection or generation. Preserves question, sitting and offer time. History begins with retained records, not reconstructed earlier edits. Reads fail explicitly above 2,000 records or 1,000,000 stored characters; exact response text is never silently truncated. Each response permits at most 50,000 answer characters and 10,000 question characters. Edits are limited to 2,000 answer characters. Earlier revisions use the same bounded history budget.",
+        "description": "Reads answered questions only. For the artist's approved claimant or an admin. No collection or generation. Preserves question, sitting and offer time. History begins with retained records, not reconstructed earlier edits. Reads fail explicitly above 2,000 records or 1,000,000 stored characters; exact response text is never silently truncated. Each response permits at most 50,000 answer characters and 10,000 question characters. Edits are limited to 2,000 answer characters. Earlier revisions use the same bounded history budget.",
         "security": [
           {
             "privyBearer": []
@@ -74,7 +74,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid Privy access token.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -140,7 +140,7 @@
       "get": {
         "operationId": "readInterviewResponse",
         "summary": "Read an exact interview response",
-        "description": "Without revision, returns current wording. A revision resolves the exact retained response and reports whether it is current. Older versions are historical evidence, not the current artist answer.",
+        "description": "Without revision, returns current wording. For the artist's approved claimant or an admin. A revision resolves the exact retained response and reports whether it is current. Older versions are historical evidence, not the current artist answer.",
         "security": [
           {
             "privyBearer": []
@@ -198,7 +198,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid Privy access token.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -311,7 +311,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid Privy access token.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -454,7 +454,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid Privy access token.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -522,6 +522,7 @@
       "privyBearer": {
         "type": "http",
         "scheme": "bearer",
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in.",
         "bearerFormat": "Privy access token"
       }
     },
