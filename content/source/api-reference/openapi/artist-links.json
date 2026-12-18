@@ -1238,7 +1238,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. Link writes need the artist's approved claimant or a Music Nerd admin; `removeArtistData` accepts any whitelisted user too; suggesting a link accepts any signed-in user."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       },
       "apiKey": {
         "type": "apiKey",
