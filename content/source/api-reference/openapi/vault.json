@@ -24,7 +24,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Step one of a file upload to an artist's vault: checks the file's name, type and size, then returns a signed storage URL to `PUT` the file to and a ticket for [Complete an upload](/api-reference/vault/complete-upload) that expires after 15 minutes. Files up to 10 MB: PDF, TXT, MD, CSV, JSON, DOC, DOCX, PNG, JPEG, WebP, MP3 and WAV. A file whose `type` is empty or nonstandard is resolved from its extension, and `contentType` says which type was settled on.",
+        "description": "Step one of a file upload to an artist's vault: checks the file's name, type and size, then returns a signed storage URL to `PUT` the file to and a ticket for [Complete an upload](/api-reference/vault/complete-upload) that expires after 15 minutes. For the artist's approved claimant or an admin. Files up to 10 MB: PDF, TXT, MD, CSV, JSON, DOC, DOCX, PNG, JPEG, WebP, MP3 and WAV. A file whose `type` is empty or nonstandard is resolved from its extension, and `contentType` says which type was settled on.",
         "requestBody": {
           "required": true,
           "content": {
@@ -128,7 +128,7 @@
             }
           },
           "401": {
-            "description": "No token, an invalid or expired token, or no Music Nerd user for it (`Not signed in`).",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -181,7 +181,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Step two of a file upload: checks the staged file against its ticket, publishes it to the artist's vault as an approved source, queues a Lore refresh and returns the saved source. Completing the same ticket again returns the saved source. A `retryCompletion: true` error means the same ticket should be sent again, not a new upload started.",
+        "description": "Step two of a file upload: checks the staged file against its ticket, publishes it to the artist's vault as an approved source, queues a Lore refresh and returns the saved source. For the artist's approved claimant or an admin. Completing the same ticket again returns the saved source. A `retryCompletion: true` error means the same ticket should be sent again, not a new upload started.",
         "requestBody": {
           "required": true,
           "content": {
@@ -329,7 +329,7 @@
             }
           },
           "401": {
-            "description": "No token, an invalid or expired token, or no Music Nerd user for it (`Not signed in`).",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -423,7 +423,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Uploads a file to an artist's vault in one request, saves it as an approved source and queues a Lore refresh. Same limits and types as [Sign an upload](/api-reference/vault/sign-upload), which with [Complete an upload](/api-reference/vault/complete-upload) sends the file straight to storage instead of through the API. Not runnable from this page: the body is `multipart/form-data`.",
+        "description": "Uploads a file to an artist's vault in one request, saves it as an approved source and queues a Lore refresh, for the artist's approved claimant or an admin. Same limits and types as [Sign an upload](/api-reference/vault/sign-upload), which with [Complete an upload](/api-reference/vault/complete-upload) sends the file straight to storage instead of through the API. Not runnable from this page: the body is `multipart/form-data`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -545,7 +545,7 @@
             }
           },
           "401": {
-            "description": "No token, an invalid or expired token, or no Music Nerd user for it (`Not signed in`).",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -825,7 +825,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Deletes several of the artist's sources and their uploaded files, then starts a Lore refresh.",
+        "description": "Deletes several of the artist's sources and their uploaded files, then starts a Lore refresh, for the artist's approved claimant or an admin.",
         "parameters": [
           {
             "name": "id",
@@ -988,7 +988,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Approves or rejects one of the artist's sources, or changes its type. A status change starts a Lore refresh, so the artist's Lore follows the decision.",
+        "description": "Approves or rejects one of the artist's sources, or changes its type, for the artist's approved claimant or an admin. A status change starts a Lore refresh, so the artist's Lore follows the decision.",
         "parameters": [
           {
             "name": "id",
@@ -1213,7 +1213,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Deletes one of the artist's sources and its uploaded file, then starts a Lore refresh.",
+        "description": "Deletes one of the artist's sources and its uploaded file, then starts a Lore refresh, for the artist's approved claimant or an admin.",
         "parameters": [
           {
             "name": "id",
@@ -1719,7 +1719,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       }
     },
     "schemas": {

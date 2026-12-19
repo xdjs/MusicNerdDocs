@@ -17,7 +17,7 @@
         "description": "Current claimant/admin only. Latest exact saved answer, all corrections and active scoped boundaries. No top-k omission. Follow revision-bound continuations; the host must assemble every exact field before drafting. Public research credentials grant no access. Sitting must be the latest known offered/session sitting or the next one being prepared; stale sitting requests return 409.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -80,7 +80,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -145,10 +145,10 @@
     "/api/artist/{id}/interview/boundaries": {
       "post": {
         "summary": "Save an explicit interview boundary",
-        "description": "Capture the artist\u2019s exact instruction from an existing offered question. Scope is this sitting or until explicitly retracted. A plain skip does not create this record. Idempotent request IDs, current authority and audit commit together.",
+        "description": "Capture the artist\u2019s exact instruction from an existing offered question, for the artist's approved claimant or an admin. Scope is this sitting or until explicitly retracted. A plain skip does not create this record. Idempotent request IDs, current authority and audit commit together.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -184,7 +184,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -289,7 +289,7 @@
         "description": "Current claimant/admin only. Manage active instructions independently of mandatory model memory: reads only unretracted boundaries applying to the requested sitting, never answers or corrections. Returns at most five complete boundary objects per page with exact wording and retraction revisions. Follow nextCursor to see more; cursors bind to the artist, sitting and active boundary revisions. If boundaries or sitting change, discard the old list and restart after 409. The sitting must be the latest known offered/session sitting or the next one being prepared. This read does not generate questions, widen model-memory limits, or modify data. Responses are private and no-store.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -343,7 +343,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -401,7 +401,7 @@
         "description": "Retract an exact current boundary revision under claimant/admin authority, with immutable wording and attribution. Repeat retraction is idempotent.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -446,7 +446,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -531,10 +531,10 @@
   },
   "components": {
     "securitySchemes": {
-      "PrivyAuth": {
+      "privyBearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Current artist claimant or administrator Privy access token."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
       }
     },
     "schemas": {

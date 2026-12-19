@@ -289,7 +289,7 @@
     },
     "responses": {
       "NotSignedIn": {
-        "description": "No token, or an invalid or expired one.",
+        "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
         "content": {
           "application/json": {
             "schema": {
