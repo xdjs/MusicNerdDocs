@@ -520,8 +520,15 @@
       "post": {
         "summary": "Check a profile link is live",
         "operationId": "postValidateLink",
-        "security": [],
-        "description": "Fetches a YouTube, SoundCloud, Bandcamp, Audius, Last.fm, OpenSea, Zora, Catalog, Supercollector or Mintsongs profile URL and says whether the page exists. A missing page, or a network failure, gives `valid: false` with a `reason`. No credentials.",
+        "security": [
+          {
+            "privyBearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Checks that a YouTube, SoundCloud, Bandcamp, Audius, Last.fm, OpenSea, Zora, Catalog, Supercollector, Mintsongs or X/Twitter profile page exists.",
         "requestBody": {
           "required": true,
           "content": {
@@ -615,6 +622,20 @@
                   "error": "Unsupported platform or invalid URL",
                   "valid": false,
                   "reason": "Unsupported platform or invalid URL"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid access token or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
                 }
               }
             }
@@ -1217,7 +1238,13 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. Link writes need the artist's approved claimant or a Music Nerd admin; `removeArtistData` accepts any whitelisted user too; suggesting a link accepts any signed-in user."
+        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "A long-lived API key (`nerd_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/access) or with [Create an API key](/api-reference/api-keys/create)."
       }
     },
     "schemas": {
