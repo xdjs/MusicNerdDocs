@@ -27,7 +27,7 @@ Document only what the code will actually do. When behaviour changes, update the
 
 ## Add or change an endpoint
 
-1. Add the operation to its domain's OpenAPI file. Give it `security`: `[]` for public, or a scheme from `components.securitySchemes`. Endpoints are **public unless they return private data or change something**.
+1. Add the operation to its domain's OpenAPI file. Give it `security`: `[]` for public, or a scheme from `components.securitySchemes`. **Require sign-in by default.** An endpoint is public only when we explicitly need signed-out callers, like artist search. If we expect it to be used only while signed in, give it a scheme here, in the docs PR, even when it only reads (Sweetman, 2026-12-18).
 2. Add a frontmatter-only page under `content/source/api-reference/<group>/` and list it in `docs.json`.
 3. Link related endpoints both ways in their descriptions, by page path rather than a bare `METHOD /path`: a write links the read that shows its result, and that read links back (`[Read stories](/api-reference/stories/read)`) (Sweetman, 2026-12-08).
 4. `pnpm docs:build`, then commit the source and the regenerated JSON together. A test fails on drift.
