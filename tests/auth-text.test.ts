@@ -2,8 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const DIR = "content/source/api-reference/openapi/";
-const TOKEN =
-  "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in.";
+const SCHEMES: Record<string, string> = {
+  privyBearer: "The signed-in user's access token; see [Authentication](/authentication#access-token).",
+  adminBearer: "A Music Nerd admin's access token; see [Authentication](/authentication#access-token).",
+  apiKey: "A long-lived API key for servers; see [Authentication](/authentication#api-key).",
+};
 const NOT_SIGNED_IN = "No token, an invalid or expired token, or no Music Nerd user for it.";
 /** Routes that make the user on a first call, or need none, and the shared OAuth response. */
 const INVALID_TOKEN = "No token, or an invalid or expired one.";
@@ -35,10 +38,13 @@ const operations = specs.flatMap(({ file, spec }) =>
 const signedIn = operations.filter(({ schemes }) => schemes.includes("privyBearer"));
 
 describe("authorization text", () => {
-  it("describes the user's access token the same way in every file", () => {
+  it("describes each credential the same way in every file, linking to Authentication", () => {
     const wrong = specs.filter(({ spec }) => {
       const schemes = spec.components?.securitySchemes ?? {};
-      return schemes.PrivyAuth || (schemes.privyBearer && schemes.privyBearer.description !== TOKEN);
+      return (
+        schemes.PrivyAuth ||
+        Object.entries(SCHEMES).some(([name, text]) => schemes[name] && schemes[name].description !== text)
+      );
     });
     expect(wrong.map(({ file }) => file)).toEqual([]);
   });

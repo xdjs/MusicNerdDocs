@@ -372,13 +372,13 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       },
       "apiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "x-api-key",
-        "description": "A long-lived API key (`nerd_sk_...`), for servers. Make one on [API keys](https://musicnerd.net/access) or with [Create an API key](/api-reference/api-keys/create)."
+        "description": "A long-lived API key for servers; see [Authentication](/authentication#api-key)."
       }
     },
     "schemas": {

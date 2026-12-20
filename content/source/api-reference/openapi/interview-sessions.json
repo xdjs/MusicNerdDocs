@@ -3401,7 +3401,7 @@
       "privyBearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "schemas": {
