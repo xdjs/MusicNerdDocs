@@ -1571,7 +1571,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "A Music Nerd admin's access token. Copy it at https://musicnerd.net/access after signing in. A signed-in user who is not an admin gets 403."
+        "description": "A Music Nerd admin's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "parameters": {

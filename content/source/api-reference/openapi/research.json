@@ -389,7 +389,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues a web search for new sources about an artist.",
+        "description": "Queues a web search for new sources about an artist, for the artist's approved claimant or an admin.",
         "parameters": [
           {
             "name": "id",
@@ -559,7 +559,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Reads the progress of a source search.",
+        "description": "Reads the progress of a source search, for the artist's approved claimant or an admin.",
         "parameters": [
           {
             "name": "id",
@@ -680,7 +680,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       },
       "cronSecret": {
         "type": "http",

@@ -14,10 +14,10 @@
     "/api/artist/{id}/research/questions": {
       "post": {
         "summary": "Request question-directed research",
-        "description": "Queues research for a question about this artist, or reuses a matching finished job, and returns the job to follow. It reads the artist's saved public sources first and looks further only when they can't answer. New jobs count against a rolling 24-hour allowance; when it is spent, the 429 carries `retryAfterSeconds` and `resetAt`.",
+        "description": "Queues research for a question about this artist, or reuses a matching finished job, and returns the job to follow, for the artist's approved claimant, an admin or Music Nerd's server. It reads the artist's saved public sources first and looks further only when they can't answer. New jobs count against a rolling 24-hour allowance; when it is spent, the 429 carries `retryAfterSeconds` and `resetAt`.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           },
           {
             "ResearchService": []
@@ -56,7 +56,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No credential, or an invalid token or research key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -150,10 +150,10 @@
     "/api/artist/{id}/research/questions/{jobId}": {
       "get": {
         "summary": "Read question research progress",
-        "description": "Returns the job's progress and the public sources it has found so far.",
+        "description": "Returns the job's progress and the public sources it has found so far, for the artist's approved claimant, an admin or Music Nerd's server.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           },
           {
             "ResearchService": []
@@ -201,7 +201,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No credential, or an invalid token or research key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -288,7 +288,7 @@
         "description": "Lists the sources and accounts research found for this artist that are waiting for review. Only the artist's claimant or an admin can call it.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -363,7 +363,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -447,10 +447,10 @@
     "/api/artist/{id}/research/discoveries/{candidateId}/review": {
       "post": {
         "summary": "Review a research discovery",
-        "description": "Approves or declines one discovery. Approving adds it to the artist's Lore or profile links with attribution; declining stops it from coming back. A link that conflicts with an existing one returns 409.",
+        "description": "Approves or declines one discovery, for the artist's approved claimant or an admin. Approving adds it to the artist's Lore or profile links with attribution; declining stops it from coming back. A link that conflicts with an existing one returns 409.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -507,7 +507,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -601,10 +601,10 @@
     "/api/artist/{id}/research/evidence/{evidenceId}": {
       "get": {
         "summary": "Read a public research original",
-        "description": "Returns the exact text of one public source that research read. Pass a reference's URL-encoded `sourceId` or an evidence ID; a 409 means the source has changed since. Private and uploaded material is never returned.",
+        "description": "Returns the exact text of one public source that research read, for the artist's approved claimant, an admin or Music Nerd's server. Pass a reference's URL-encoded `sourceId` or an evidence ID; a 409 means the source has changed since. Private and uploaded material is never returned.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           },
           {
             "ResearchService": []
@@ -704,7 +704,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid authentication",
+            "description": "No credential, or an invalid token or research key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -930,10 +930,10 @@
   },
   "components": {
     "securitySchemes": {
-      "PrivyAuth": {
+      "privyBearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Current artist claimant or administrator Privy access token."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       },
       "ResearchService": {
         "type": "apiKey",

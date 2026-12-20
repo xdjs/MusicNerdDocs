@@ -24,7 +24,7 @@
             "privyBearer": []
           }
         ],
-        "description": "The provider photos an artist can pick as their profile photo: one option each for Deezer and Spotify, from the IDs linked on the artist. `expectedCustomImage` is the current photo; pass it to [Choose a provider photo](/api-reference/artist-images/choose-photo) so a stale choice is refused.",
+        "description": "The provider photos an artist can pick as their profile photo: one option each for Deezer and Spotify, from the IDs linked on the artist. For the artist's approved claimant or an admin. `expectedCustomImage` is the current photo; pass it to [Choose a provider photo](/api-reference/artist-images/choose-photo) so a stale choice is refused.",
         "parameters": [
           {
             "name": "artistId",
@@ -145,7 +145,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Sets the artist's profile photo to one of the provider photos from [Photo choices](/api-reference/artist-images/photo-choice). The write is refused when the artist's current photo, the linked provider ID or the provider's photo changed since the choices were loaded. A changed photo clears the saved header position unless it was set for this same image.",
+        "description": "Sets the artist's profile photo to one of the provider photos from [Photo choices](/api-reference/artist-images/photo-choice). For the artist's approved claimant or an admin. The write is refused when the artist's current photo, the linked provider ID or the provider's photo changed since the choices were loaded. A changed photo clears the saved header position unless it was set for this same image.",
         "requestBody": {
           "required": true,
           "content": {
@@ -314,7 +314,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Uploads a PNG, JPEG or WebP of at most 5 MB as the artist's profile photo and returns its public URL. The file's bytes must match its declared type.",
+        "description": "Uploads a PNG, JPEG or WebP of at most 5 MB as the artist's profile photo and returns its public URL, for the artist's approved claimant or an admin. The file's bytes must match its declared type.",
         "requestBody": {
           "required": true,
           "content": {
@@ -484,7 +484,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Saves how far down the artist's header image is framed, as a percentage, together with the image it applies to. Choosing a different provider photo later clears it.",
+        "description": "Saves how far down the artist's header image is framed, as a percentage, together with the image it applies to, for the artist's approved claimant or an admin. Choosing a different provider photo later clears it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -607,7 +607,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "schemas": {

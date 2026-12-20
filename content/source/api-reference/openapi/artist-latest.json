@@ -216,7 +216,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Returns the artist's newest `latest_refresh` job that is still in scope: requested under the current approved claim by a user who still holds it, for the identities the artist has connected now. Saved identities, requester, errors and provider run IDs are never returned.",
+        "description": "Returns the artist's newest `latest_refresh` job that is still in scope: requested under the current approved claim by a user who still holds it, for the identities the artist has connected now. For the artist's approved claimant or an admin. Saved identities, requester, errors and provider run IDs are never returned.",
         "parameters": [
           {
             "name": "id",
@@ -369,7 +369,7 @@
             "privyBearer": []
           }
         ],
-        "description": "Queues one `latest_refresh` job for the artist's current connections: Instagram, In Process, Spotify and Deezer when connected, and published answers always. A live request, or one still cooling down (30 minutes), is returned instead of a second one. No provider is contacted in this request; the response is the same view as GET.",
+        "description": "Queues one `latest_refresh` job for the artist's current connections: Instagram, In Process, Spotify and Deezer when connected, and published answers always. For the artist's approved claimant or an admin. A live request, or one still cooling down (30 minutes), is returned instead of a second one. No provider is contacted in this request; the response is the same view as GET.",
         "parameters": [
           {
             "name": "id",
@@ -522,7 +522,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. The user must be the artist's approved claimant or a Music Nerd admin."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "schemas": {

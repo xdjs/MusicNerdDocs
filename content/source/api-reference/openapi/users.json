@@ -57,7 +57,7 @@
             }
           },
           "401": {
-            "description": "No token, or an invalid or expired token.",
+            "description": "No token, or an invalid or expired one.",
             "content": {
               "application/json": {
                 "schema": {
@@ -540,7 +540,7 @@
             }
           },
           "401": {
-            "description": "No token, an invalid or expired token, or no user row for it.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -689,7 +689,7 @@
             }
           },
           "401": {
-            "description": "No token, an invalid or expired token, or no user row for it.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1299,7 +1299,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "Access token",
-        "description": "The signed-in user's access token. Copy it at https://musicnerd.net/access after signing in. Every route here answers about that user only."
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "parameters": {

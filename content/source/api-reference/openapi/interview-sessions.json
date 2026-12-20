@@ -17,7 +17,7 @@
         "description": "Private read only. Returns the latest session, saved questions, answers and exact evidence references; unlinked legacy offers are separate. No generation, scraping or writes. Current claimant or administrator only. Private/no-store. Before the automatic claim handoff has created its private session, the exact current approved claimant may receive optional top-level preparation metadata for the pending or running job. This read creates no session, offers, or work; clients may poll and show preparation in progress.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -338,7 +338,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -470,7 +470,7 @@
         "description": "Explicit idempotent start. Repeated requestId restores its original session, including after finish. A different request while active returns 409; GET restores it. Pending legacy offers must be completed first. Current claimant or administrator only. Private/no-store.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -767,7 +767,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -921,7 +921,7 @@
         "description": "At most three sequential offers. The API validates original evidence and current mandatory-memory snapshot atomically; changed memory or evidence returns 409. Duplicate ordinal returns the saved offer. Question generation and editorial judgment belong to the client. Current claimant or administrator only. Private/no-store.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -1080,7 +1080,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1297,7 +1297,7 @@
         "description": "Only offered questions can be answered/skipped; identical retry is idempotent, stale overwrite returns 409. Null explicitly skips, never creates a boundary. Original question, sitting and offeredAt never move. Exact non-whitespace text is retained without trimming. Legacy offered questions can be completed here. Current claimant or administrator only. Private/no-store. A fixed bank invalidated by changed instructions rejects new answers with 409 interview_invalidated; identical replay of an already-saved answer remains idempotent. Finish is explicit, never automatic.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -1456,7 +1456,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1619,7 +1619,7 @@
         "description": "Explicitly closes a sitting, skips an unanswered offer and queues an existing durable Lore refresh for its answers in the same transaction. Repeated finish is idempotent. It never runs a detached model call. Current claimant or administrator only. Private/no-store. When the approved claimant explicitly finishes a sitting containing a saved answer, the same transaction creates at most one private next sitting and queues its existing durable preparation job. The finished session ID is the deduplication key. Repeated Finish, skipped-only sittings, and untouched automatically prepared sittings never recursively queue another. An administrator finishing another artist’s sitting does not opt that artist in. The response still describes the finished sitting; GET then restores the next private sitting. No question is offered until explicit Start. Permanent instructions and newest answers apply to the next sitting; the finished sitting’s temporary instructions expire.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -1925,7 +1925,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2072,7 +2072,7 @@
         "description": "Read-only status for the session’s next question. Does not generate, enqueue or write. Stale means the session, claim, next ordinal or mandatory memory no longer matches the prepared candidate. A consumed preparation returns idle without jobId. A ready candidate is not a saved offer. Actual current approved claimant only; administrator status alone is insufficient. Bearer authentication is verified on every request; bearer tokens are never stored in the job. Private/no-store. Approved claims may automatically queue private question preparation after source research. The artist still explicitly chooses Start before any question is offered. Existing jobs wait for readable approved originals or artist-owned social text; pending Lore alone is not usable evidence. Existing readable artist context can proceed without waiting for unrelated Latest or ongoing research jobs. Waiting runs no model or scrape. Automatic waiting stops after 24 hours, and the same job becomes eligible again when usable evidence appears. Exact claimant ownership is rechecked before preparing. Reading pages or GET status never queues this work.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -2124,7 +2124,7 @@
             }
           },
           "401": {
-            "description": "Sign in required.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2347,7 +2347,7 @@
         "description": "action=prepare queues durable work in the existing research-job system and returns preparation status without waiting for model generation. action=consume atomically rechecks the current session, ordinal, mandatory memory and evidence before offering the entire checked bank atomically at explicit Start, without generating on consume. Returns question (first unanswered) plus questions (all authoritative sitting rows); offeredAt is fixed for every bank question at this transaction; it returns the saved question. At most three sequential questions per sitting. For a session that has explicitly opted into durable preparation, all bank questions are offered at Start; subsequent answer saves preserve exact text and do not generate or run an eligibility model. New answers inform future sittings, not adaptive changes to the fixed current bank. Legacy partially offered checked banks can be upgraded through explicit Resume/consume when current memory and evidence still match. Existing offered questions and their timestamps are preserved; GET only exposes the needsPreparedBankResume hint. Changed memory prevents expansion. Legacy foreground sessions are unchanged. Preparation itself does not set offeredAt or expose a question to the artist. Actual current approved claimant only; administrator status alone is insufficient. Bearer authentication is verified on every request; bearer tokens are never stored in the job. Private/no-store. Approved claims may automatically queue private question preparation after source research. The artist still explicitly chooses Start before any question is offered. Existing jobs wait for readable approved originals or artist-owned social text; pending Lore alone is not usable evidence. Existing readable artist context can proceed without waiting for unrelated Latest or ongoing research jobs. Waiting runs no model or scrape. Automatic waiting stops after 24 hours, and the same job becomes eligible again when usable evidence appears. Exact claimant ownership is rechecked before preparing. Reading pages or GET status never queues this work.",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
         "parameters": [
@@ -2425,7 +2425,7 @@
             }
           },
           "401": {
-            "description": "Sign in required.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2864,10 +2864,10 @@
         "operationId": "restoreInterview",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
-        "description": "The saved interview state, and for an active sitting with nothing offered and no legacy offers, its current preparation. Nothing is generated, queued or written.",
+        "description": "The saved interview state, and for an active sitting with nothing offered and no legacy offers, its current preparation. For the artist's approved claimant or an admin. Nothing is generated, queued or written.",
         "parameters": [
           {
             "name": "id",
@@ -2907,7 +2907,7 @@
             }
           },
           "401": {
-            "description": "No `Authorization: Bearer` header, or the token is invalid or has no Music Nerd user.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2997,10 +2997,10 @@
         "operationId": "runInterviewAction",
         "security": [
           {
-            "PrivyAuth": []
+            "privyBearer": []
           }
         ],
-        "description": "Performs one interview action. `start` opens a sitting and queues preparation; `prepare` queues it for an open sitting; `continue` consumes a ready question (or returns the one already offered); `answer` saves exact words and returns the state with `savedQuestion`; `finish` closes the sitting; `boundary` and `retract` save or retract a topic instruction and return `{ status: \"ok\" }`; `memory` returns the sitting's assembled mandatory memory; `boundaries` lists active instructions; `source` reads an original source window pinned to its revision. The sitting for `memory` and `boundaries` is the active one, else the next.",
+        "description": "Performs one interview action, for the artist's approved claimant or an admin. `start` opens a sitting and queues preparation; `prepare` queues it for an open sitting; `continue` consumes a ready question (or returns the one already offered); `answer` saves exact words and returns the state with `savedQuestion`; `finish` closes the sitting; `boundary` and `retract` save or retract a topic instruction and return `{ status: \"ok\" }`; `memory` returns the sitting's assembled mandatory memory; `boundaries` lists active instructions; `source` reads an original source window pinned to its revision. The sitting for `memory` and `boundaries` is the active one, else the next.",
         "parameters": [
           {
             "name": "id",
@@ -3309,7 +3309,7 @@
             }
           },
           "401": {
-            "description": "No `Authorization: Bearer` header, or the token is invalid or has no Music Nerd user.",
+            "description": "No token, an invalid or expired token, or no Music Nerd user for it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3398,9 +3398,10 @@
   },
   "components": {
     "securitySchemes": {
-      "PrivyAuth": {
+      "privyBearer": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
       }
     },
     "schemas": {
