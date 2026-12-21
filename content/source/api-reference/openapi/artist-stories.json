@@ -166,7 +166,7 @@
             "apiKey": []
           }
         ],
-        "description": "Returns the saved stories for the artist, album or track, as [Read stories](/api-reference/stories/read) does, and starts research for new ones. Call it again while `generating` is true; repeat calls join the running job, and no new job starts within 10 minutes of one for the same title finishing. When `generating` is false and every list is empty, research found nothing reliable.",
+        "description": "Returns the same stories as [Read stories](/api-reference/stories/read) and starts research for new ones; call it again until `generating` is false.",
         "parameters": [
           {
             "name": "id",
@@ -182,7 +182,7 @@
         ],
         "responses": {
           "200": {
-            "description": "No research started: a job for the same title finished in the last 10 minutes, the song was already researched, or today's research limit is reached. The saved stories; `generating` is true only while another job for the artist runs.",
+            "description": "No research started: a job for this title finished in the last 10 minutes, the song was already researched, or today's limit is reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -242,32 +242,11 @@
             }
           },
           "202": {
-            "description": "Research started, or already running. The stories saved so far.",
+            "description": "Research started or already running.",
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/Stories"
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "jobId",
-                        "alreadyRunning"
-                      ],
-                      "properties": {
-                        "jobId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "alreadyRunning": {
-                          "type": "boolean",
-                          "description": "`true` when an existing job was returned instead of a new one."
-                        }
-                      }
-                    }
-                  ]
+                  "$ref": "#/components/schemas/Stories"
                 },
                 "example": {
                   "status": "ok",
@@ -317,9 +296,7 @@
                       "url": "https://bioritmo.bandcamp.com"
                     }
                   },
-                  "generating": true,
-                  "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5",
-                  "alreadyRunning": false
+                  "generating": true
                 }
               }
             }
