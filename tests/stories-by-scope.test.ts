@@ -21,7 +21,11 @@ it("keeps title callers on one public read with two optional titles", () => {
     "track",
     "album",
   ]);
-  const { schema, example } = read.responses["200"].content["application/json"];
+  const { example } = read.responses["200"].content["application/json"];
+  const schema = spec.components.schemas.Stories;
+  expect(read.responses["200"].content["application/json"].schema.$ref).toBe(
+    "#/components/schemas/Stories",
+  );
   expect(schema.required).toContain("generating");
   expect(schema.properties.stories.required).toEqual([
     "track",
