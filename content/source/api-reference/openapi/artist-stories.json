@@ -182,7 +182,7 @@
         ],
         "responses": {
           "200": {
-            "description": "No research started: a job for the same title finished in the last 10 minutes, the song was already researched, or today's research limit is reached. The saved stories, with `generating` false.",
+            "description": "No research started: a job for the same title finished in the last 10 minutes, the song was already researched, or today's research limit is reached. The saved stories; `generating` is true only while another job for the artist runs.",
             "content": {
               "application/json": {
                 "schema": {
