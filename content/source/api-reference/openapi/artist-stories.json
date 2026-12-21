@@ -16,7 +16,7 @@
         "summary": "Read an artist's stories",
         "operationId": "getArtistStories",
         "security": [],
-        "description": "Read saved stories in three lists. With just the artist ID, only artist-level stories are eligible. Send `track` to include a matching song and `album` to include a matching album. If you supply both, the song must have the same album title or no saved album. Titles alone cannot distinguish editions with identical names.\n\nStart with `stories.track`, fill gaps from `stories.album`, then use `stories.artist`. Each list can be empty. A general artist fact saved while researching a song belongs in the artist list. Related artists and collaborators follow the artist facts with `kind: discovery`. The optional `support` button sits outside the three lists.\n\nThe `generating` flag is artist-wide. Keep available stories on screen and repeat the same GET while it is true. If all three lists are empty when it turns false, stop polling. An empty result alone is not a reason to start generation. Reading starts no research. Use [Generate stories](/api-reference/stories/generate) separately.\n\nA story can cite an approved public upload such as a PDF. Private or rejected sources cannot support a public story. A metadata edit alone preserves the story. A recorded change to the source text requires fresh verification.\n\nAn artist story can also cite a caption from the artist's own public Instagram post, with the post's permalink as `source.url`. It is returned only while the saved post is still the artist's own public post under the profile's current Instagram handle, with the same caption. A removed, edited, private or reposted post, or a changed handle, withdraws the story.",
+        "description": "Read saved stories in three lists. With just the artist ID, only artist-level stories are eligible. Send `track` to include a matching song and `album` to include a matching album. If you supply both, the song must have the same album title or no saved album. Titles alone cannot distinguish editions with identical names.\n\nStart with `stories.track`, fill gaps from `stories.album`, then use `stories.artist`. Each list can be empty. A general artist fact saved while researching a song belongs in the artist list. Related artists and collaborators follow the artist facts with `kind: discovery`. The optional `support` button sits outside the three lists.\n\nThe `generating` flag is artist-wide. Keep available stories on screen and repeat the same GET while it is true. If all three lists are empty when it turns false, stop polling. An empty result alone is not a reason to start generation. Reading starts no research. To read and start research in one call, use [Generate stories](/api-reference/stories/generate).\n\nA story can cite an approved public upload such as a PDF. Private or rejected sources cannot support a public story. A metadata edit alone preserves the story. A recorded change to the source text requires fresh verification.\n\nAn artist story can also cite a caption from the artist's own public Instagram post, with the post's permalink as `source.url`. It is returned only while the saved post is still the artist's own public post under the profile's current Instagram handle, with the same caption. A removed, edited, private or reposted post, or a changed handle, withdraws the story.",
         "parameters": [
           {
             "name": "id",
@@ -60,61 +60,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "artistId",
-                    "generating",
-                    "stories"
-                  ],
-                  "properties": {
-                    "status": {
-                      "const": "ok"
-                    },
-                    "artistId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "generating": {
-                      "type": "boolean",
-                      "description": "Whether a Stories job is pending or running for this artist. It may concern another title. A false value does not indicate whether a particular job succeeded."
-                    },
-                    "stories": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "track",
-                        "album",
-                        "artist"
-                      ],
-                      "properties": {
-                        "track": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Story"
-                          },
-                          "description": "About this song."
-                        },
-                        "album": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Story"
-                          },
-                          "description": "About this album."
-                        },
-                        "artist": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Story"
-                          },
-                          "description": "Artist context, then related artists and collaborators labeled discovery."
-                        }
-                      }
-                    },
-                    "support": {
-                      "$ref": "#/components/schemas/Story"
-                    }
-                  }
+                  "$ref": "#/components/schemas/Stories"
                 },
                 "example": {
                   "status": "ok",
@@ -210,7 +156,7 @@
         }
       },
       "post": {
-        "summary": "Generate an artist's stories",
+        "summary": "Generate and read an artist's stories",
         "operationId": "generateArtistStories",
         "security": [
           {
@@ -220,7 +166,7 @@
             "apiKey": []
           }
         ],
-        "description": "Queue research for an artist, album or track. The job keeps earlier stories. If a job is already running for the artist, the API returns that job.\n\nAn artist request can add up to twelve distinct artist stories and up to two related-artist recommendations. There is no minimum. Separate passages in one interview or PDF can support different stories. Each writer uses a single passage from a public page, an approved public artist document or the caption of the artist's own saved public Instagram post. A first-person caption is told as the artist's own account. A tag is not proof of a credit, and the post date is not proof of an event's date. Only the caption is read, never comments or tags, and no new Instagram request is made. The checker must find evidence in that passage for the headline and full story. Recommendations require a documented connection.\n\nA 202 response confirms the job, not a story count. A job can finish without adding a story if the evidence is weak, an event is already covered or there is no suitable photo. Poll [Read stories](/api-reference/stories/read) while `generating` is true. Keep any available stories visible.",
+        "description": "Returns the saved stories for the artist, album or track, as [Read stories](/api-reference/stories/read) does, and starts research for new ones. Call it again while `generating` is true; repeat calls join the running job, and no new job starts within 10 minutes of one for the same title finishing. When `generating` is false and every list is empty, research found nothing reliable.",
         "parameters": [
           {
             "name": "id",
@@ -235,33 +181,143 @@
           }
         ],
         "responses": {
-          "202": {
-            "description": "Queued, or already running.",
+          "200": {
+            "description": "No research started: a job for the same title finished in the last 10 minutes, the song was already researched, or today's research limit is reached. The saved stories, with `generating` false.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "jobId",
-                    "alreadyRunning"
-                  ],
-                  "properties": {
-                    "status": {
-                      "const": "ok"
-                    },
-                    "jobId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "alreadyRunning": {
-                      "type": "boolean",
-                      "description": "`true` when an existing job was returned instead of a new one."
-                    }
-                  }
+                  "$ref": "#/components/schemas/Stories"
                 },
                 "example": {
                   "status": "ok",
+                  "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                  "generating": false,
+                  "stories": {
+                    "track": [],
+                    "album": [],
+                    "artist": [
+                      {
+                        "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                        "kind": "artist",
+                        "headline": "A salsa band that started in a Richmond college town",
+                        "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                        "source": {
+                          "url": "https://www.npr.org/example-bio-ritmo",
+                          "title": "NPR"
+                        },
+                        "imageUrl": "https://example.supabase.co/storage/v1/object/public/vault/stories/example.webp",
+                        "cta": null
+                      },
+                      {
+                        "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                        "kind": "discovery",
+                        "headline": "Play this next: Orquesta Akokán",
+                        "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                        "source": {
+                          "url": "https://example.com/akokan",
+                          "title": "Example"
+                        },
+                        "imageUrl": null,
+                        "cta": {
+                          "label": "Play Orquesta Akokán",
+                          "url": "https://open.spotify.com/artist/example"
+                        }
+                      }
+                    ]
+                  },
+                  "support": {
+                    "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
+                    "kind": "support",
+                    "headline": "Support Bio Ritmo",
+                    "text": "Buy the records on Bandcamp.",
+                    "source": null,
+                    "imageUrl": null,
+                    "cta": {
+                      "label": "Buy on Bandcamp",
+                      "url": "https://bioritmo.bandcamp.com"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Research started, or already running. The stories saved so far.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Stories"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "jobId",
+                        "alreadyRunning"
+                      ],
+                      "properties": {
+                        "jobId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "alreadyRunning": {
+                          "type": "boolean",
+                          "description": "`true` when an existing job was returned instead of a new one."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "status": "ok",
+                  "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                  "stories": {
+                    "track": [],
+                    "album": [],
+                    "artist": [
+                      {
+                        "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                        "kind": "artist",
+                        "headline": "A salsa band that started in a Richmond college town",
+                        "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                        "source": {
+                          "url": "https://www.npr.org/example-bio-ritmo",
+                          "title": "NPR"
+                        },
+                        "imageUrl": "https://example.supabase.co/storage/v1/object/public/vault/stories/example.webp",
+                        "cta": null
+                      },
+                      {
+                        "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                        "kind": "discovery",
+                        "headline": "Play this next: Orquesta Akokán",
+                        "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                        "source": {
+                          "url": "https://example.com/akokan",
+                          "title": "Example"
+                        },
+                        "imageUrl": null,
+                        "cta": {
+                          "label": "Play Orquesta Akokán",
+                          "url": "https://open.spotify.com/artist/example"
+                        }
+                      }
+                    ]
+                  },
+                  "support": {
+                    "id": "c7e8f9a0-1b2c-4d3e-8f4a-5b6c7d8e9f00",
+                    "kind": "support",
+                    "headline": "Support Bio Ritmo",
+                    "text": "Buy the records on Bandcamp.",
+                    "source": null,
+                    "imageUrl": null,
+                    "cta": {
+                      "label": "Buy on Bandcamp",
+                      "url": "https://bioritmo.bandcamp.com"
+                    }
+                  },
+                  "generating": true,
                   "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5",
                   "alreadyRunning": false
                 }
@@ -482,6 +538,63 @@
           },
           "error": {
             "type": "string"
+          }
+        }
+      },
+      "Stories": {
+        "type": "object",
+        "required": [
+          "status",
+          "artistId",
+          "generating",
+          "stories"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "artistId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "generating": {
+            "type": "boolean",
+            "description": "Whether a Stories job is pending or running for this artist. It may concern another title. A false value does not indicate whether a particular job succeeded."
+          },
+          "stories": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "track",
+              "album",
+              "artist"
+            ],
+            "properties": {
+              "track": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Story"
+                },
+                "description": "About this song."
+              },
+              "album": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Story"
+                },
+                "description": "About this album."
+              },
+              "artist": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Story"
+                },
+                "description": "Artist context, then related artists and collaborators labeled discovery."
+              }
+            }
+          },
+          "support": {
+            "$ref": "#/components/schemas/Story"
           }
         }
       }
