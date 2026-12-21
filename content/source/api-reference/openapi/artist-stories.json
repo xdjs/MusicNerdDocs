@@ -370,7 +370,7 @@
         },
         "requestBody": {
           "required": false,
-          "description": "Optional. No body, or neither field, makes the artist's stories.",
+          "description": "Optional. No body, or neither title, makes the artist's stories.",
           "content": {
             "application/json": {
               "schema": {
@@ -385,13 +385,59 @@
                     "type": "string",
                     "maxLength": 200,
                     "description": "Make stories about this album, or with `track`, the album the track is on. A blank title counts as not sent."
+                  },
+                  "isrc": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}[A-Z0-9]{3}\\d{7}$",
+                    "description": "The recording's ISRC, which names the song on any music service. The API reads who is credited on it itself."
+                  },
+                  "song": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{22}$",
+                    "description": "The song's Spotify track ID, used when no `isrc` is sent or the ISRC finds nobody."
+                  },
+                  "about": {
+                    "type": "string",
+                    "enum": [
+                      "song"
+                    ],
+                    "description": "With `track` and an `isrc` or `song`: research the track as a song. The song must be this artist's, with this title, or the request is refused; it is researched once."
+                  },
+                  "then": {
+                    "type": "string",
+                    "enum": [
+                      "artist"
+                    ],
+                    "description": "With `about`: when the song has nothing more to research, start the artist's stories instead, while the artist has none of their own. An unconfirmed song then answers with the saved stories."
                   }
                 },
                 "additionalProperties": false
               },
-              "example": {
-                "track": "Bilongo",
-                "album": "Puerta del Sur"
+              "examples": {
+                "trackAndAlbum": {
+                  "summary": "A track, with its album as context",
+                  "value": {
+                    "track": "Bilongo",
+                    "album": "Puerta del Sur"
+                  }
+                },
+                "song": {
+                  "summary": "A song's own stories",
+                  "value": {
+                    "track": "Bilongo",
+                    "isrc": "USABC2600001",
+                    "about": "song"
+                  }
+                },
+                "songThenArtist": {
+                  "summary": "A song first, then the artist",
+                  "value": {
+                    "track": "Bilongo",
+                    "isrc": "USABC2600001",
+                    "about": "song",
+                    "then": "artist"
+                  }
+                }
               }
             }
           }
