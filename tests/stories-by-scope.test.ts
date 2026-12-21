@@ -15,7 +15,8 @@ const send = (params: Record<string, string>) =>
     "https://api.example.test",
   );
 it("keeps title callers on one public read with two optional titles", () => {
-  expect(Object.keys(spec.paths)).toEqual([path]);
+  // The one-call request is the only other stories path; reads stay on this one.
+  expect(Object.keys(spec.paths)).toEqual([path, `${path}/request`]);
   expect(read.security).toEqual([]);
   expect([...new URL(send(original).url).searchParams.keys()]).toEqual([
     "track",

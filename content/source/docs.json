@@ -252,7 +252,9 @@
             "group": "Artist stories",
             "pages": [
               "api-reference/stories/read",
-              "api-reference/stories/generate"
+              "api-reference/stories/generate",
+              "api-reference/stories/request",
+              "api-reference/stories/request-status"
             ]
           },
           {

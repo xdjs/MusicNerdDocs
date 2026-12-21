@@ -364,6 +364,1024 @@
           }
         }
       }
+    },
+    "/api/artist/{id}/stories/request": {
+      "post": {
+        "summary": "Request stories in one call",
+        "operationId": "requestStories",
+        "security": [
+          {
+            "privyBearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "Ask for stories once and poll one URL. Stories are returned when there are some. When there are none, research starts in the background, or the running job is rejoined, and the response carries a `statusUrl` to poll with [Check a stories request](/api-reference/stories/request-status). Any signed-in user or API key may call it.\n\nWhat the body names decides what is read and researched. No body asks about the artist. An `album` asks about that record and returns the artist's stories after it.\n\nA `track` with its `isrc` or `song` asks about that song alone: its stories, its album's when `album` is sent, and none of the artist's. Add `then: \"artist\"` to get the song's stories first and the artist's after. The API then researches whichever has none, the song first, so a song with nothing reliable still leaves the artist's stories.\n\nA song is researched only after a music service confirms the recording is this artist's and has that title, and only under the service's own title. A `track` without `isrc` or `song` is refused. An `album` title is researched as sent.\n\n`state` says where things stand: `ready`, `researching`, `none` or `failed`. `none` means research finished and found nothing reliable, and `failed` means the job failed; both are final, so stop polling. Repeat calls return the same job while it runs.\n\nResearch is not repeated for 30 days after `none`, or for 24 hours after `failed`. The artist, each album and each song have their own cool-off. When today's shared research allowance is used up and a new job would be needed, the response is 429.\n\nWith `then`, `parts.song` and `parts.artist` each have their own state, and `state` stays `researching` while either is being researched or `waiting`. An artist has one research job at a time, so the artist's research starts on the first request or status poll after the song's job ends.\n\nWhen a song is named, `credits` lists the other Music Nerd artists credited on the recording, read from the recording and never from the request. A story one of them already has that names another by their full name is linked, so it appears in both artists' `stories.artist`. The other artists are not researched: send this request once per artist.\n\nRelated-artist recommendations are `discovery` stories written by the artist's research. They come at the end of `stories.artist`, exactly as [Read stories](/api-reference/stories/read) returns them, so an artist, album or `then` request carries them and a song asked for alone does not.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Optional. No body asks about the artist.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "album": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Ask about this album. With `track`, the album the song is on: its stories are returned beside the song's. A blank title counts as not sent."
+                  },
+                  "track": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Ask about this song. Needs `isrc` or `song`. A blank title counts as not sent."
+                  },
+                  "isrc": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}[A-Z0-9]{3}\\d{7}$",
+                    "description": "The recording's ISRC. Checked first when both `isrc` and `song` are sent."
+                  },
+                  "song": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{22}$",
+                    "description": "The recording's Spotify track ID."
+                  },
+                  "then": {
+                    "type": "string",
+                    "enum": [
+                      "artist"
+                    ],
+                    "description": "With `track`: after the song, also return and research the artist's stories."
+                  },
+                  "about": {
+                    "type": "string",
+                    "enum": [
+                      "song"
+                    ],
+                    "description": "Accepted for clients of [Generate stories](/api-reference/stories/generate). Not needed here: a `track` always means the song."
+                  }
+                }
+              },
+              "examples": {
+                "artist": {
+                  "summary": "Artist only",
+                  "value": {}
+                },
+                "album": {
+                  "summary": "An album",
+                  "value": {
+                    "album": "Puerta del Sur"
+                  }
+                },
+                "song": {
+                  "summary": "A song alone",
+                  "value": {
+                    "track": "Bilongo",
+                    "album": "Puerta del Sur",
+                    "isrc": "USRC17607839"
+                  }
+                },
+                "songThenArtist": {
+                  "summary": "A song, then the artist",
+                  "value": {
+                    "track": "Bilongo",
+                    "album": "Puerta del Sur",
+                    "isrc": "USRC17607839",
+                    "then": "artist"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing is being researched: stories are ready, or research ended with `none` or `failed`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoriesRequest"
+                },
+                "examples": {
+                  "artistReady": {
+                    "summary": "Artist: stories exist",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "generating": false,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "artistNone": {
+                    "summary": "Artist: nothing reliable found",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "none",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                    }
+                  },
+                  "artistFailed": {
+                    "summary": "Artist: research failed",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "failed",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                    }
+                  },
+                  "albumNone": {
+                    "summary": "Album: nothing reliable found, artist stories still returned",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "none",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e",
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "songReady": {
+                    "summary": "Song alone: stories exist",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "generating": false,
+                      "stories": {
+                        "track": [
+                          {
+                            "id": "1c3e5a7b-9d2f-4b6a-8c0e-2a4b6c8d0e1f",
+                            "kind": "track",
+                            "headline": "Bilongo was cut live in one room",
+                            "text": "The band recorded the song to tape in a single afternoon session.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          }
+                        ],
+                        "album": [
+                          {
+                            "id": "4e6a8c0b-2d4f-4a1c-9e3b-5d7f9b1c3e5a",
+                            "kind": "album",
+                            "headline": "Puerta del Sur was recorded to tape",
+                            "text": "The band tracked the album live, with no overdubs on the horns.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          }
+                        ],
+                        "artist": []
+                      },
+                      "credits": [
+                        {
+                          "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+                          "name": "Orquesta Akokán"
+                        }
+                      ]
+                    }
+                  },
+                  "bothReady": {
+                    "summary": "Song, then artist: both have stories",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "parts": {
+                        "song": {
+                          "state": "ready"
+                        },
+                        "artist": {
+                          "state": "ready"
+                        }
+                      },
+                      "generating": false,
+                      "stories": {
+                        "track": [
+                          {
+                            "id": "1c3e5a7b-9d2f-4b6a-8c0e-2a4b6c8d0e1f",
+                            "kind": "track",
+                            "headline": "Bilongo was cut live in one room",
+                            "text": "The band recorded the song to tape in a single afternoon session.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          }
+                        ],
+                        "album": [
+                          {
+                            "id": "4e6a8c0b-2d4f-4a1c-9e3b-5d7f9b1c3e5a",
+                            "kind": "album",
+                            "headline": "Puerta del Sur was recorded to tape",
+                            "text": "The band tracked the album live, with no overdubs on the horns.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          }
+                        ],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      },
+                      "credits": [
+                        {
+                          "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+                          "name": "Orquesta Akokán"
+                        }
+                      ]
+                    }
+                  },
+                  "bothSongNoneArtistReady": {
+                    "summary": "Song, then artist: nothing on the song, artist stories returned",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "parts": {
+                        "song": {
+                          "state": "none",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "ready"
+                        }
+                      },
+                      "generating": false,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      },
+                      "credits": []
+                    }
+                  },
+                  "bothNone": {
+                    "summary": "Song, then artist: nothing reliable on either",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "none",
+                      "parts": {
+                        "song": {
+                          "state": "none",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "none",
+                          "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                        }
+                      },
+                      "generating": false,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "credits": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Research started or is already running. Poll `statusUrl`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoriesRequest"
+                },
+                "examples": {
+                  "artist": {
+                    "summary": "Artist: research started or already running",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e",
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request"
+                    }
+                  },
+                  "album": {
+                    "summary": "Album: research started, artist stories returned meanwhile",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e",
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          }
+                        ]
+                      },
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?album=Puerta+del+Sur"
+                    }
+                  },
+                  "song": {
+                    "summary": "Song alone: research started",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5",
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "credits": [
+                        {
+                          "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+                          "name": "Orquesta Akokán"
+                        }
+                      ],
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?track=Bilongo"
+                    }
+                  },
+                  "bothSongFirst": {
+                    "summary": "Song, then artist: the song is researched first",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "parts": {
+                        "song": {
+                          "state": "researching",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "waiting"
+                        }
+                      },
+                      "generating": true,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "credits": [
+                        {
+                          "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+                          "name": "Orquesta Akokán"
+                        }
+                      ],
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?track=Bilongo&album=Puerta+del+Sur&isrc=USRC17607839&then=artist"
+                    }
+                  },
+                  "bothArtistNext": {
+                    "summary": "Song, then artist: song done, artist being researched",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "parts": {
+                        "song": {
+                          "state": "none",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "researching",
+                          "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                        }
+                      },
+                      "generating": true,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "credits": [
+                        {
+                          "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+                          "name": "Orquesta Akokán"
+                        }
+                      ],
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?track=Bilongo&album=Puerta+del+Sur&isrc=USRC17607839&then=artist"
+                    }
+                  },
+                  "bothUnconfirmed": {
+                    "summary": "Song, then artist: song not confirmed, artist researched instead",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "parts": {
+                        "song": {
+                          "state": "unconfirmed"
+                        },
+                        "artist": {
+                          "state": "researching",
+                          "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                        }
+                      },
+                      "generating": true,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, the body does not fit, a `track` has no `isrc` or `song`, or a song asked for alone is not confirmed as this artist's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "body": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be strings of at most 200 characters; song a Spotify track ID; isrc a recording code; then \"artist\", with a track"
+                    }
+                  },
+                  "recording": {
+                    "value": {
+                      "status": "error",
+                      "error": "track needs its song (a Spotify track ID) or its isrc"
+                    }
+                  },
+                  "unconfirmed": {
+                    "value": {
+                      "status": "error",
+                      "error": "song must be a track by this artist with this title"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid access token or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Research is needed and today's shared research allowance is used up. Stories that already exist are still returned with 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Story research has reached today's limit"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be read or queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Couldn't start that"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Check a stories request",
+        "operationId": "checkStoriesRequest",
+        "security": [
+          {
+            "privyBearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "description": "The status URL that [Request stories in one call](/api-reference/stories/request) returns. Poll it with the same credential while `state` is `researching`. Any signed-in user or API key may call it.\n\nThe response has the same fields as the request's, without `credits`. Use the `statusUrl` as given: its query names the same song and album, with the song's title as the music service spells it.\n\nA poll never confirms or researches a song. For a `then=artist` request it starts the artist's research once the song's job has ended, because an artist has one research job at a time. Otherwise it only reads.\n\n`not_started` means nothing has been researched and nothing is running, for example after another title's job ended. Send the POST again to start research.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The artist's ID (a UUID). Staging and production IDs differ.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3"
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "required": false,
+            "description": "The song the request named, as the status URL carries it.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "Bilongo"
+          },
+          {
+            "name": "album",
+            "in": "query",
+            "required": false,
+            "description": "The album the request named.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "Puerta del Sur"
+          },
+          {
+            "name": "then",
+            "in": "query",
+            "required": false,
+            "description": "`artist` for a song-then-artist request. Needs `track`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "artist"
+              ]
+            }
+          },
+          {
+            "name": "isrc",
+            "in": "query",
+            "required": false,
+            "description": "The recording's ISRC, carried for a `then=artist` request so the artist's job knows the song's other artists.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}[A-Z0-9]{3}\\d{7}$"
+            }
+          },
+          {
+            "name": "song",
+            "in": "query",
+            "required": false,
+            "description": "The recording's Spotify track ID, carried when the request had no `isrc`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{22}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where the request stands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoriesRequest"
+                },
+                "examples": {
+                  "researching": {
+                    "summary": "Artist: still researching",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e",
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request"
+                    }
+                  },
+                  "ready": {
+                    "summary": "Artist: stories exist",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "generating": false,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "none": {
+                    "summary": "Artist: nothing reliable found",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "none",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                    }
+                  },
+                  "failed": {
+                    "summary": "Artist: research failed",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "failed",
+                      "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                    }
+                  },
+                  "notStarted": {
+                    "summary": "Nothing researched, nothing running",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "not_started"
+                    }
+                  },
+                  "bothSongFirst": {
+                    "summary": "Song, then artist: the song is researched first",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "parts": {
+                        "song": {
+                          "state": "researching",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "waiting"
+                        }
+                      },
+                      "generating": true,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?track=Bilongo&album=Puerta+del+Sur&isrc=USRC17607839&then=artist"
+                    }
+                  },
+                  "bothArtistNext": {
+                    "summary": "Song, then artist: song done, artist being researched",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "researching",
+                      "parts": {
+                        "song": {
+                          "state": "none",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "researching",
+                          "jobId": "7a1e4d2c-5b3f-4e8a-9c6d-1f2a3b4c5d6e"
+                        }
+                      },
+                      "generating": true,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": []
+                      },
+                      "statusUrl": "https://musicnerd-api.vercel.app/api/artist/aab92f80-f9e1-4299-aa33-7dd85c8de5d3/stories/request?track=Bilongo&album=Puerta+del+Sur&isrc=USRC17607839&then=artist"
+                    }
+                  },
+                  "bothReady": {
+                    "summary": "Song, then artist: nothing on the song, artist stories returned",
+                    "value": {
+                      "status": "ok",
+                      "artistId": "aab92f80-f9e1-4299-aa33-7dd85c8de5d3",
+                      "state": "ready",
+                      "parts": {
+                        "song": {
+                          "state": "none",
+                          "jobId": "3f9c2b1a-7d6e-4c5b-a493-82e1f0d7c6b5"
+                        },
+                        "artist": {
+                          "state": "ready"
+                        }
+                      },
+                      "generating": false,
+                      "stories": {
+                        "track": [],
+                        "album": [],
+                        "artist": [
+                          {
+                            "id": "5b1f0c2e-8a4d-4d8e-9a51-2f3c7d0e1a11",
+                            "kind": "artist",
+                            "headline": "A salsa band that started in a Richmond college town",
+                            "text": "Bio Ritmo formed in 1991 and kept playing salsa dura in Virginia while the genre's centre stayed in New York.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": null
+                          },
+                          {
+                            "id": "9d2a7c41-3e6b-4f0a-b8d2-6c5e4f3a2b19",
+                            "kind": "discovery",
+                            "headline": "Play this next: Orquesta Akokán",
+                            "text": "Both bands record live to tape and play 1970s-style salsa dura.",
+                            "source": {
+                              "url": "https://www.npr.org/example-bio-ritmo",
+                              "title": "NPR"
+                            },
+                            "imageUrl": null,
+                            "cta": {
+                              "label": "Play Orquesta Akokán",
+                              "url": "https://open.spotify.com/artist/example"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The artist ID is not a UUID, a title is too long, `then` is not `artist` or has no `track`, or `isrc` or `song` is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "id": {
+                    "value": {
+                      "status": "error",
+                      "error": "artistId must be a UUID"
+                    }
+                  },
+                  "title": {
+                    "value": {
+                      "status": "error",
+                      "error": "track and album must be at most 200 characters"
+                    }
+                  },
+                  "then": {
+                    "value": {
+                      "status": "error",
+                      "error": "then must be \"artist\", with a track; song a Spotify track ID; isrc a recording code"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid access token or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No artist with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Artist not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The status could not be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Stories are temporarily unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -482,6 +1500,153 @@
           },
           "error": {
             "type": "string"
+          }
+        }
+      },
+      "StoryLists": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "track",
+          "album",
+          "artist"
+        ],
+        "description": "The three lists [Read stories](/api-reference/stories/read) returns.",
+        "properties": {
+          "track": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            },
+            "description": "About the song."
+          },
+          "album": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            },
+            "description": "About the album."
+          },
+          "artist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            },
+            "description": "Artist stories, then related artists labeled `discovery`. Always empty when a song is asked for alone."
+          }
+        }
+      },
+      "StoriesRequestPart": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "description": "One half of a song-then-artist request.",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "researching",
+              "waiting",
+              "none",
+              "failed",
+              "not_started",
+              "unconfirmed"
+            ],
+            "description": "`waiting`: its research starts when the artist's current job ends. `unconfirmed` (song only): no music service confirms the recording as this artist's with that title, so it is not researched. The others mean what they mean at the top level."
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The research job, with `researching`, `none` and `failed`."
+          }
+        }
+      },
+      "StoriesRequest": {
+        "type": "object",
+        "required": [
+          "status",
+          "artistId",
+          "state"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "artistId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "researching",
+              "none",
+              "failed",
+              "not_started"
+            ],
+            "description": "`ready`: stories are in `stories`. `researching`: poll `statusUrl`. `none`: research found nothing reliable; stop polling. `failed`: research failed; stop polling. `not_started`: nothing has been researched and nothing is running (status URL only)."
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The research job, with `researching`, `none` and `failed`. Not sent with `then`, where each part has its own."
+          },
+          "statusUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "With `researching` only. The URL of [Check a stories request](/api-reference/stories/request-status) for the same artist, song and album."
+          },
+          "generating": {
+            "type": "boolean",
+            "description": "With `ready` and with `then`. Whether a Stories job is pending or running for this artist, so more stories may follow."
+          },
+          "stories": {
+            "$ref": "#/components/schemas/StoryLists",
+            "description": "With `ready`, and in every state when an album or song is named."
+          },
+          "support": {
+            "$ref": "#/components/schemas/Story",
+            "description": "The optional support button, as [Read stories](/api-reference/stories/read) returns it."
+          },
+          "parts": {
+            "type": "object",
+            "required": [
+              "song",
+              "artist"
+            ],
+            "description": "With `then` only: where the song and the artist each stand.",
+            "properties": {
+              "song": {
+                "$ref": "#/components/schemas/StoriesRequestPart"
+              },
+              "artist": {
+                "$ref": "#/components/schemas/StoriesRequestPart"
+              }
+            }
+          },
+          "credits": {
+            "type": "array",
+            "description": "When a song is named and confirmed (POST only): the other Music Nerd artists credited on the recording, first credit first. Empty when there are none.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The artist's ID, to send to this same endpoint."
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
