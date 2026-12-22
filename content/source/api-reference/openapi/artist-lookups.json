@@ -1037,6 +1037,164 @@
           }
         }
       }
+    },
+    "/api/recordings/{isrc}/artists": {
+      "get": {
+        "summary": "Get a recording's credited artists",
+        "description": "The Music Nerd artists credited on a recording, first credit first, found by its ISRC so a player on any music service reaches the same profiles. Writers and producers are not included. Use an artist's `id` to [read stories](/api-reference/stories/read).",
+        "operationId": "getRecordingArtists",
+        "security": [
+          {
+            "privyBearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "isrc",
+            "in": "path",
+            "required": true,
+            "description": "The recording's ISRC: the code it keeps on every music service.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}[A-Z0-9]{3}\\d{7}$"
+            },
+            "example": "USABC2600001"
+          },
+          {
+            "name": "apple",
+            "in": "query",
+            "required": false,
+            "description": "The song's Apple Music artist IDs, comma-separated, at most 6. When Music Nerd already links every one, they are the answer.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "159260351"
+          },
+          {
+            "name": "song",
+            "in": "query",
+            "required": false,
+            "description": "The song's Apple Music ID. With one `apple` ID and `storefront`, the artist's Apple Music link is saved when it is certain.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,19}$"
+            },
+            "example": "1440833098"
+          },
+          {
+            "name": "storefront",
+            "in": "query",
+            "required": false,
+            "description": "The listener's Apple Music storefront, two lowercase letters.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$"
+            },
+            "example": "us"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The credited artists Music Nerd knows, first credit first; `artists` is empty and `via` is null when nobody is known.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "artists",
+                    "via"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "artists": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RecordingArtist"
+                      }
+                    },
+                    "via": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "apple_music",
+                        "deezer",
+                        "spotify",
+                        null
+                      ],
+                      "description": "The service whose credit answered."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "artists": [
+                    {
+                      "id": "6cb3d81a-0000-4000-8000-000000000000",
+                      "name": "Example Artist",
+                      "spotify": "4Z8W4fKeB5YxbusRsdQVPb",
+                      "deezer": "11600"
+                    }
+                  ],
+                  "via": "deezer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`isrc`, `apple`, `song` or `storefront` is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "isrc, apple, song or storefront is not valid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid access token or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Not signed in"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The outside lookup failed; try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingArtistsError"
+                },
+                "example": {
+                  "status": "error",
+                  "error": "Recording lookup unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1774,6 +1932,57 @@
             }
           }
         ]
+      },
+      "RecordingArtist": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "spotify",
+          "deezer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The artist's Music Nerd ID, for the other artist endpoints."
+          },
+          "name": {
+            "type": "string"
+          },
+          "spotify": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The artist's Spotify ID, when Music Nerd has one."
+          },
+          "deezer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The artist's Deezer ID, when Music Nerd has one."
+          }
+        }
+      },
+      "RecordingArtistsError": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -1782,6 +1991,12 @@
         "scheme": "bearer",
         "bearerFormat": "Access token",
         "description": "The signed-in user's access token; see [Authentication](/authentication#access-token)."
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "A long-lived API key for servers; see [Authentication](/authentication#api-key)."
       }
     }
   }
