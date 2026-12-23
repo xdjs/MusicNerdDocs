@@ -110,6 +110,7 @@
               "api-reference/lookups/search-artists",
               "api-reference/lookups/list-artists",
               "api-reference/lookups/track-links",
+              "api-reference/lookups/recording-artists",
               "api-reference/lookups/leaderboard",
               "api-reference/lookups/artist-image"
             ]
